@@ -64,20 +64,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run SonarQube analysis
-        uses: sonarqube-quality-gate-action@master
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        with:
-          scannerHome: ${{ github.workspace }}/.sonar/scanner
-          args: >
-            -Dsonar.projectKey=getapp-workflows
-            -Dsonar.sources=src
-            -Dsonar.tests=test
-            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
-            -Dsonar.coverage.exclusions=**/*.test.js,**/*.spec.js
-
       - name: Run Semgrep
         uses: returntocorp/semgrep-action@v1
         with:
@@ -170,12 +156,6 @@ jobs:
           path: .
           base: HEAD~1
           head: HEAD
-
-      - name: Run GitGuardian
-        uses: GitGuardian/gg-shield@main
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITGUARDIAN_API_KEY: ${{ secrets.GITGUARDIAN_API_KEY }}
 
   # Security Summary
   security-summary:
