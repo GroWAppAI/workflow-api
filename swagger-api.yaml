@@ -1,0 +1,5174 @@
+openapi: 3.0.0
+paths:
+  /callback:
+    get:
+      operationId: CallbackController_callback
+      parameters:
+      - name: code
+        required: true
+        in: query
+        schema:
+          type: string
+      - name: state
+        required: true
+        in: query
+        schema:
+          type: string
+      - name: error
+        required: true
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+  /api/auth/keycloak/login:
+    get:
+      operationId: AuthController_keycloakLogin
+      summary: Initiate Keycloak SSO login
+      description: Redirects user to Keycloak OIDC authorization page
+      parameters:
+      - name: redirect
+        required: false
+        in: query
+        description: Redirect URL after successful login
+        schema:
+          type: string
+      responses:
+        '302':
+          description: Redirect to Keycloak OIDC authorization page
+      tags:
+      - Authentication
+  /api/auth/getapp/login:
+    post:
+      operationId: AuthController_getAppLogin
+      summary: Login with GetApp API credentials
+      description: Authenticate using GetApp username and password
+      parameters: []
+      requestBody:
+        required: true
+        description: GetApp credentials
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - username
+              - password
+              properties:
+                username:
+                  type: string
+                  example: rony@example.com
+                password:
+                  type: string
+                  example: rony123
+      responses:
+        '200':
+          description: Successfully authenticated
+        '401':
+          description: Invalid credentials
+      tags:
+      - Authentication
+  /api/auth/callback:
+    get:
+      operationId: AuthController_rootCallback
+      summary: Root-level OAuth callback handler
+      description: Root-level callback handler for OAuth flows
+      parameters:
+      - name: code
+        required: true
+        in: query
+        description: Authorization code from OAuth provider
+        schema:
+          type: string
+      - name: state
+        required: false
+        in: query
+        description: State parameter for redirect URL
+        schema:
+          type: string
+      - name: error
+        required: false
+        in: query
+        description: Error from OAuth provider
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Successfully authenticated
+        '401':
+          description: Authentication failed
+      tags:
+      - Authentication
+  /api/auth/keycloak/callback:
+    get:
+      operationId: AuthController_keycloakCallback
+      summary: Keycloak SSO callback handler
+      description: Handles the callback from Keycloak OIDC and exchanges code for
+        tokens
+      parameters:
+      - name: code
+        required: true
+        in: query
+        description: Authorization code from Keycloak
+        schema:
+          type: string
+      - name: state
+        required: false
+        in: query
+        description: State parameter for redirect URL
+        schema:
+          type: string
+      - name: error
+        required: false
+        in: query
+        description: Error from Keycloak
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Successfully authenticated
+        '401':
+          description: Authentication failed
+      tags:
+      - Authentication
+  /api/auth/keycloak/logout:
+    post:
+      operationId: AuthController_keycloakLogout
+      summary: Logout from Keycloak SSO
+      description: Revokes Keycloak SSO token and clears local session
+      parameters: []
+      responses:
+        '200':
+          description: Successfully logged out
+      tags:
+      - Authentication
+      security:
+      - bearer: []
+  /api/auth/getapp/refresh:
+    post:
+      operationId: AuthController_refreshGetAppToken
+      summary: Refresh GetApp API token
+      description: Refresh expired GetApp API access token using refresh token
+      parameters: []
+      requestBody:
+        required: true
+        description: Refresh token
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - refreshToken
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: Token refreshed successfully
+      tags:
+      - Authentication
+  /api/auth/me:
+    get:
+      operationId: AuthController_getCurrentUser
+      summary: Get current user information
+      description: Returns current authenticated user details
+      parameters: []
+      responses:
+        '200':
+          description: Current user information
+      tags:
+      - Authentication
+      security:
+      - bearer: []
+  /api/auth/keycloak/config:
+    get:
+      operationId: AuthController_getKeycloakConfig
+      summary: Get Keycloak SSO configuration
+      description: Returns public configuration for Keycloak OIDC integration
+      parameters: []
+      responses:
+        '200':
+          description: Keycloak SSO public configuration
+      tags:
+      - Authentication
+  /api/auth/keycloak/oidc-config:
+    get:
+      operationId: AuthController_getOIDCConfig
+      summary: Get Keycloak OIDC discovery document
+      description: Returns Keycloak OpenID Connect discovery document
+      parameters: []
+      responses:
+        '200':
+          description: OIDC discovery document
+      tags:
+      - Authentication
+  /api/auth/keycloak/refresh:
+    post:
+      operationId: AuthController_refreshKeycloakToken
+      summary: Refresh Keycloak SSO token
+      description: Refresh expired Keycloak SSO access token using refresh token
+      parameters:
+      - name: refresh_token
+        required: true
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Token refreshed successfully
+      tags:
+      - Authentication
+  /api/auth/getapp/health:
+    get:
+      operationId: AuthController_getGetAppHealth
+      summary: Get GetApp API health status
+      description: Check if GetApp API is accessible
+      parameters: []
+      responses:
+        '200':
+          description: GetApp API health status
+      tags:
+      - Authentication
+  /api/workflow/health:
+    get:
+      operationId: WorkflowController_getHealth
+      summary: Check connectivity with n8n.
+      parameters: []
+      responses:
+        '200':
+          description: n8n health payload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/N8nHealth'
+      tags:
+      - Workflow Management
+      - Health
+      security:
+      - bearer: []
+  /api/workflow/preview:
+    post:
+      operationId: WorkflowController_previewWorkflow
+      summary: Preview a workflow generated for a given project context (no create
+        in n8n).
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateWorkflowRequest'
+      responses:
+        '200':
+          description: Preview generated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreviewWorkflowResponse'
+      tags:
+      - Workflow Management
+      - Workflows
+      security:
+      - bearer: []
+  /api/workflow/create:
+    post:
+      operationId: WorkflowController_createWorkflow
+      summary: Create a new n8n workflow instance from template & record project mapping.
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateWorkflowRequest'
+      responses:
+        '201':
+          description: Workflow created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateWorkflowResponse'
+      tags:
+      - Workflow Management
+      - Workflows
+      security:
+      - bearer: []
+  /api/workflow/create-n8n:
+    post:
+      operationId: WorkflowController_createN8nWorkflow
+      summary: Create a workflow directly on n8n instance with provided structure.
+      parameters: []
+      responses:
+        '201':
+          description: n8n workflow created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/N8nWorkflow'
+      tags:
+      - Workflow Management
+      - Workflows
+      security:
+      - bearer: []
+  /api/workflow/activate:
+    post:
+      operationId: WorkflowController_activateWorkflow
+      summary: Activate or deactivate a workflow in n8n.
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivateWorkflowRequest'
+      responses:
+        '200':
+          description: Activation state updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/N8nWorkflow'
+      tags:
+      - Workflow Management
+      - Workflows
+      security:
+      - bearer: []
+  /api/workflow/archive/{mapId}:
+    post:
+      operationId: WorkflowController_archiveWorkflow
+      summary: Archive a project workflow mapping and deactivate the underlying n8n
+        workflow.
+      parameters:
+      - name: mapId
+        required: true
+        in: path
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Archived mapping record.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectWorkflowMap'
+      tags:
+      - Workflow Management
+      - Workflows
+      security:
+      - bearer: []
+  /api/workflow/run:
+    post:
+      operationId: WorkflowController_runWorkflow
+      summary: Execute a workflow (by mapping UUID or direct n8n workflow ID).
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunWorkflowRequest'
+      responses:
+        '200':
+          description: Execution started.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/N8nExecution'
+      tags:
+      - Workflow Management
+      - Execution
+      security:
+      - bearer: []
+  /api/workflow/cancel/{execId}:
+    post:
+      operationId: WorkflowController_cancelExecution
+      summary: Stop an in-progress execution.
+      parameters:
+      - name: execId
+        required: true
+        in: path
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Execution cancelled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/N8nExecutionStopResponse'
+      tags:
+      - Workflow Management
+      - Execution
+      security:
+      - bearer: []
+  /api/workflow/status/{executionId}:
+    get:
+      operationId: WorkflowController_getExecutionStatus
+      summary: Retrieve status for a specific execution.
+      parameters:
+      - name: executionId
+        required: true
+        in: path
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Execution status payload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/N8nExecution'
+      tags:
+      - Workflow Management
+      - Execution
+      security:
+      - bearer: []
+  /api/workflow/executions/{mapId}:
+    get:
+      operationId: WorkflowController_listExecutions
+      summary: List recent executions for a project workflow mapping.
+      parameters:
+      - name: mapId
+        required: true
+        in: path
+        schema:
+          type: string
+      - name: limit
+        required: true
+        in: query
+        schema:
+          type: number
+      responses:
+        '200':
+          description: Execution list.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/N8nExecution'
+      tags:
+      - Workflow Management
+      - Execution
+      security:
+      - bearer: []
+  /api/workflow/workflows:
+    get:
+      operationId: WorkflowController_listWorkflows
+      summary: List all workflows with optional filtering.
+      parameters:
+      - name: category
+        required: true
+        in: query
+        schema:
+          type: string
+      - name: projectId
+        required: true
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: List of workflows.
+      tags:
+      - Workflow Management
+      - Workflows
+      security:
+      - bearer: []
+  /api/workflow/projects:
+    get:
+      operationId: WorkflowController_listProjects
+      summary: List all projects with workflows.
+      parameters: []
+      responses:
+        '200':
+          description: List of projects.
+      tags:
+      - Workflow Management
+      - Projects
+      security:
+      - bearer: []
+  /api/workflow/projects/{projectId}/workflows:
+    get:
+      operationId: ProjectPolicyController_getProjectWorkflows
+      summary: Get all workflows for a project
+      parameters:
+      - name: projectId
+        required: true
+        in: path
+        description: Project identifier
+        schema:
+          type: string
+      responses:
+        '200':
+          description: List of project workflows
+      tags:
+      - Project Policies
+  /api/workflow/analyze/{workflowId}:
+    get:
+      operationId: WorkflowController_analyzeWorkflow
+      summary: Analyze workflow executability and provide execution guidance.
+      parameters:
+      - name: workflowId
+        required: true
+        in: path
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Workflow analysis completed.
+      tags:
+      - Workflow Management
+      - Workflows
+      security:
+      - bearer: []
+  /api/workflow/view/{workflowId}:
+    get:
+      operationId: WorkflowController_viewWorkflow
+      summary: Retrieve raw workflow definition from n8n.
+      parameters:
+      - name: workflowId
+        required: true
+        in: path
+        schema:
+          type: string
+      responses:
+        '200':
+          description: n8n workflow definition.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/N8nWorkflow'
+      tags:
+      - Workflow Management
+      - Workflows
+      security:
+      - bearer: []
+  /api/workflow/embed/{workflowId}:
+    get:
+      operationId: WorkflowController_getEmbedUrl
+      summary: Generate signed embed URL for n8n editor/log view.
+      parameters:
+      - name: workflowId
+        required: true
+        in: path
+        schema:
+          type: string
+      - name: mode
+        required: true
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Signed embed URL with expiry.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmbedUrlResponse'
+      tags:
+      - Workflow Management
+      - Embed
+      security:
+      - bearer: []
+  /api/workflow/approval/request:
+    post:
+      operationId: WorkflowController_registerApprovalRequest
+      summary: n8n calls this to register an approval stage (pauses workflow until
+        decision).
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalRequest'
+      responses:
+        '200':
+          description: Approval registered.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApprovalRequestResponse'
+      tags:
+      - Workflow Management
+      - Approvals
+      security:
+      - bearer: []
+  /api/workflow/approval/decision:
+    post:
+      operationId: WorkflowController_approvalDecision
+      summary: Record an approval (approved / rejected) and resume n8n workflow.
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalDecisionRequest'
+      responses:
+        '200':
+          description: Decision recorded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApprovalDecisionResponse'
+      tags:
+      - Workflow Management
+      - Approvals
+      security:
+      - bearer: []
+  /api/workflow/approval/pending/{mapId}:
+    get:
+      operationId: WorkflowController_listPendingApprovals
+      summary: List pending approval stages for a mapped workflow.
+      parameters:
+      - name: mapId
+        required: true
+        in: path
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Pending approvals.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WorkflowApproval'
+      tags:
+      - Workflow Management
+      - Approvals
+      security:
+      - bearer: []
+  /api/workflow/execution-callback:
+    post:
+      operationId: WorkflowController_executionCallback
+      summary: n8n execution callback hook (success/error/partial updates).
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExecutionCallback'
+      responses:
+        '200':
+          description: Callback accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallbackAck'
+      tags:
+      - Workflow Management
+      - Callbacks
+      security:
+      - bearer: []
+  /api/workflow/agent/deploy:
+    post:
+      operationId: WorkflowController_agentDeploy
+      summary: "Trigger a device/agent deployment (n8n \u2192 GetApp)."
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeployRequest'
+      responses:
+        '202':
+          description: Deployment accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeployAcceptedResponse'
+      tags:
+      - Workflow Management
+      - Deployment
+      security:
+      - bearer: []
+  /api/workflow/diff:
+    post:
+      operationId: WorkflowController_diffWorkflows
+      summary: Compute structural diff between two workflow mappings.
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiffWorkflowRequest'
+      responses:
+        '200':
+          description: Diff result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiffWorkflowResponse'
+      tags:
+      - Workflow Management
+      - Diff
+      security:
+      - bearer: []
+  /api/workflow/upgrade:
+    post:
+      operationId: WorkflowController_upgradeWorkflow
+      summary: Upgrade a project workflow to a newer template version.
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpgradeWorkflowRequest'
+      responses:
+        '202':
+          description: Upgrade accepted (may be async).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpgradeWorkflowResponse'
+      tags:
+      - Workflow Management
+      - Workflows
+      security:
+      - bearer: []
+  /api/workflow/rollback/{mapId}:
+    post:
+      operationId: WorkflowController_rollbackWorkflow
+      summary: Retrieve or reactivate a previous workflow mapping version (rollback
+        helper).
+      parameters:
+      - name: mapId
+        required: true
+        in: path
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Rollback candidate mapping.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectWorkflowMap'
+      tags:
+      - Workflow Management
+      - Workflows
+      security:
+      - bearer: []
+  /api/workflow/projects/initialize:
+    post:
+      operationId: ProjectPolicyController_initializeProject
+      summary: Initialize project with policy-based workflows
+      description: Creates a new project and automatically generates workflows based
+        on the project type policy
+      parameters: []
+      requestBody:
+        required: true
+        description: Project initialization request
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - projectId
+              - projectType
+              properties:
+                projectId:
+                  type: string
+                  example: my-web-app
+                projectType:
+                  type: string
+                  example: web-app
+                environment:
+                  type: string
+                  enum:
+                  - dev
+                  - qa
+                  - staging
+                  - production
+                  example: production
+                autoCreateWorkflows:
+                  type: boolean
+                  example: true
+                customRoles:
+                  type: array
+                  items:
+                    type: string
+                  example:
+                  - security-reviewer
+                customSettings:
+                  type: object
+                  example:
+                    securityLevel: high
+      responses:
+        '201':
+          description: Project initialized successfully with workflows
+      tags:
+      - Project Policies
+      security:
+      - bearer: []
+  /api/workflow/projects/initialize-enhanced:
+    post:
+      operationId: ProjectPolicyController_initializeEnhancedProject
+      summary: Initialize enhanced project with product owner workflow
+      description: Creates project with enhanced product owner workflow that manages
+        users, roles, devices, and connects to other workflows
+      parameters: []
+      requestBody:
+        required: true
+        description: Enhanced project initialization request
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - projectId
+              - projectType
+              properties:
+                projectId:
+                  type: string
+                  example: my-enhanced-project
+                projectType:
+                  type: string
+                  enum:
+                  - web-app
+                  - microservice
+                  - web-app-enhanced
+                  - microservice-enhanced
+                  example: web-app
+                environment:
+                  type: string
+                  enum:
+                  - dev
+                  - qa
+                  - staging
+                  - production
+                  example: production
+                enableEnhancedWorkflows:
+                  type: boolean
+                  example: true
+                  description: Enable enhanced product owner workflow with user/role/device
+                    management
+                versionTesting:
+                  type: boolean
+                  example: true
+                  description: Enable automatic version testing
+                autoCreateWorkflows:
+                  type: boolean
+                  example: true
+                customRoles:
+                  type: array
+                  items:
+                    type: string
+                  example:
+                  - security-reviewer
+                  - compliance-officer
+                productOwnerConfig:
+                  type: object
+                  properties:
+                    version:
+                      type: string
+                      example: 1.0.0
+                    users:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          userId:
+                            type: string
+                          email:
+                            type: string
+                          name:
+                            type: string
+                          roles:
+                            type: array
+                            items:
+                              type: string
+                          active:
+                            type: boolean
+                    deviceTargets:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          type:
+                            type: string
+                            enum:
+                            - mobile
+                            - web
+                            - desktop
+                            - tablet
+                            - smartwatch
+                            - iot
+                          platform:
+                            type: string
+                          version:
+                            type: string
+      responses:
+        '201':
+          description: Enhanced project initialized successfully with product owner
+            workflow configuration
+      tags:
+      - Project Policies
+  /api/workflow/projects/{projectId}/version/{version}/test:
+    post:
+      operationId: ProjectPolicyController_triggerVersionTest
+      summary: Trigger version test workflow
+      description: Execute the enhanced product owner workflow for version testing
+      parameters:
+      - name: projectId
+        required: true
+        in: path
+        description: Project identifier
+        schema:
+          type: string
+      - name: version
+        required: true
+        in: path
+        description: Version to test (e.g., 1.0.0)
+        schema:
+          type: string
+      requestBody:
+        required: true
+        description: Version test trigger data
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                testScope:
+                  type: string
+                  enum:
+                  - full
+                  - regression
+                  - smoke
+                  - integration
+                  example: full
+                targetDevices:
+                  type: array
+                  items:
+                    type: string
+                  example:
+                  - web
+                  - mobile-ios
+                  - mobile-android
+                skipStages:
+                  type: array
+                  items:
+                    type: string
+                  example:
+                  - stakeholder-approval
+                priority:
+                  type: string
+                  enum:
+                  - low
+                  - medium
+                  - high
+                  - critical
+                  example: high
+      responses:
+        '200':
+          description: Version test workflow triggered successfully
+      tags:
+      - Project Policies
+  /api/workflow/projects/{projectId}/product-owner-config:
+    get:
+      operationId: ProjectPolicyController_getProductOwnerConfig
+      summary: Get product owner workflow configuration
+      description: Retrieve current user/role/device configuration for the project
+      parameters:
+      - name: projectId
+        required: true
+        in: path
+        description: Project identifier
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Product owner configuration retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  version:
+                    type: string
+                  projectType:
+                    type: string
+                  users:
+                    type: array
+                  roles:
+                    type: array
+                  deviceTargets:
+                    type: array
+                  workflowConnections:
+                    type: array
+                  testConfiguration:
+                    type: object
+                  notificationSettings:
+                    type: object
+      tags:
+      - Project Policies
+    put:
+      operationId: ProjectPolicyController_updateProductOwnerConfig
+      summary: Update product owner workflow configuration
+      description: Update user/role/device configuration for the enhanced product
+        owner workflow
+      parameters:
+      - name: projectId
+        required: true
+        in: path
+        description: Project identifier
+        schema:
+          type: string
+      requestBody:
+        required: true
+        description: Updated product owner configuration
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: string
+                  example: 1.1.0
+                users:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      userId:
+                        type: string
+                        example: user-001
+                      email:
+                        type: string
+                        example: user@company.com
+                      name:
+                        type: string
+                        example: John Doe
+                      roles:
+                        type: array
+                        items:
+                          type: string
+                        example:
+                        - project-contributor
+                      deviceAssignments:
+                        type: array
+                      active:
+                        type: boolean
+                        example: true
+                roles:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      roleId:
+                        type: string
+                        example: custom-role-1
+                      roleName:
+                        type: string
+                        example: Custom Role
+                      permissions:
+                        type: array
+                        items:
+                          type: string
+                      deviceAccess:
+                        type: array
+                      workflow_access:
+                        type: array
+                        items:
+                          type: string
+                deviceTargets:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                        - mobile
+                        - web
+                        - desktop
+                        - tablet
+                        - smartwatch
+                        - iot
+                      platform:
+                        type: string
+                        example: iOS
+                      version:
+                        type: string
+                        example: 17+
+                      specifications:
+                        type: object
+                testConfiguration:
+                  type: object
+                  properties:
+                    enabledTestTypes:
+                      type: array
+                      items:
+                        type: string
+                    deviceCoverage:
+                      type: number
+                      example: 90
+                    minSuccessRate:
+                      type: number
+                      example: 95
+                    maxExecutionTime:
+                      type: number
+                      example: 8
+      responses:
+        '200':
+          description: Product owner configuration updated successfully
+      tags:
+      - Project Policies
+  /api/workflow/projects/{projectId}/enhanced-status:
+    get:
+      operationId: ProjectPolicyController_getEnhancedProjectStatus
+      summary: Get enhanced project status
+      description: Get status of all enhanced workflows and their connections for
+        the project
+      parameters:
+      - name: projectId
+        required: true
+        in: path
+        description: Project identifier
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Enhanced project status retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  projectId:
+                    type: string
+                  hasEnhancedWorkflows:
+                    type: boolean
+                  productOwnerWorkflow:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+                      lastExecution:
+                        type: string
+                      configuredUsers:
+                        type: number
+                      configuredRoles:
+                        type: number
+                      targetDevices:
+                        type: number
+                      connectedWorkflows:
+                        type: array
+                  connectedWorkflows:
+                    type: array
+                  recentVersionTests:
+                    type: array
+      tags:
+      - Project Policies
+  /api/workflow/projects/{projectId}/stats:
+    get:
+      operationId: ProjectPolicyController_getProjectStats
+      summary: Get project workflow statistics
+      parameters:
+      - name: projectId
+        required: true
+        in: path
+        description: Project identifier
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Project workflow statistics
+      tags:
+      - Project Policies
+  /api/workflow/projects/policies/{projectType}:
+    get:
+      operationId: ProjectPolicyController_getProjectPolicy
+      summary: Get project policy for a project type
+      parameters:
+      - name: projectType
+        required: true
+        in: path
+        description: Type of project (e.g., web-app, microservice)
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Project policy definition
+      tags:
+      - Project Policies
+  /api/workflow/projects/demo/web-app:
+    post:
+      operationId: ProjectPolicyController_createDemoWebApp
+      summary: 'Demo: Create a web app project with all role-based workflows'
+      parameters: []
+      responses:
+        '201':
+          description: Demo web app project created
+      tags:
+      - Project Policies
+  /api/workflow/projects/demo/microservice:
+    post:
+      operationId: ProjectPolicyController_createDemoMicroservice
+      summary: 'Demo: Create a microservice project with role-based workflows'
+      parameters: []
+      responses:
+        '201':
+          description: Demo microservice project created
+      tags:
+      - Project Policies
+  /api/workflow/projects/templates/roles:
+    get:
+      operationId: ProjectPolicyController_getRoleTemplates
+      summary: List all available role-based workflow templates
+      parameters: []
+      responses:
+        '200':
+          description: Available role templates
+      tags:
+      - Project Policies
+  /api/workflow/projects/policies:
+    get:
+      operationId: ProjectPolicyController_listPolicies
+      summary: List all project policies
+      parameters: []
+      responses:
+        '200':
+          description: List of all policies
+      tags:
+      - Project Policies
+    post:
+      operationId: ProjectPolicyController_createPolicy
+      summary: Create a new project policy
+      parameters: []
+      requestBody:
+        required: true
+        description: Policy definition
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: E-commerce Project Policy
+                description:
+                  type: string
+                  example: Policy for e-commerce projects with payment workflows
+                projectType:
+                  type: string
+                  example: e-commerce
+                version:
+                  type: number
+                  example: 1
+                workflows:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      category:
+                        type: string
+                        example: payment
+                      templateName:
+                        type: string
+                        example: payment-processing
+                      required:
+                        type: boolean
+                        example: true
+                      autoCreate:
+                        type: boolean
+                        example: true
+                      roles:
+                        type: array
+                        items:
+                          type: string
+                        example:
+                        - finance
+                        - admin
+      responses:
+        '201':
+          description: Policy created successfully
+      tags:
+      - Project Policies
+  /api/workflow/projects/policies/{id}:
+    get:
+      operationId: ProjectPolicyController_getPolicyById
+      summary: Get a specific policy by ID
+      parameters:
+      - name: id
+        required: true
+        in: path
+        description: Policy ID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Policy details
+      tags:
+      - Project Policies
+    put:
+      operationId: ProjectPolicyController_updatePolicy
+      summary: Update an existing policy
+      parameters:
+      - name: id
+        required: true
+        in: path
+        description: Policy ID
+        schema:
+          type: string
+      requestBody:
+        required: true
+        description: Updated policy definition
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                projectType:
+                  type: string
+                version:
+                  type: number
+                workflows:
+                  type: array
+      responses:
+        '200':
+          description: Policy updated successfully
+      tags:
+      - Project Policies
+    delete:
+      operationId: ProjectPolicyController_deletePolicy
+      summary: Delete a policy
+      parameters:
+      - name: id
+        required: true
+        in: path
+        description: Policy ID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Policy deleted successfully
+      tags:
+      - Project Policies
+  /api/workflow/projects/getapp/list:
+    get:
+      operationId: ProjectPolicyController_listGetAppProjects
+      summary: List GetApp projects for workflow initialization
+      description: Fetches actual GetApp projects that can be used for workflow initialization
+      parameters: []
+      responses:
+        '200':
+          description: List of GetApp projects
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  projects:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: number
+                        name:
+                          type: string
+                        description:
+                          type: string
+                        members:
+                          type: array
+                        suggestedProjectType:
+                          type: string
+      tags:
+      - Project Policies
+      security:
+      - bearer: []
+  /api/workflow/projects/getapp/{projectId}/initialize:
+    post:
+      operationId: ProjectPolicyController_initializeGetAppProject
+      summary: Initialize workflows for a specific GetApp project
+      description: Creates workflows for an existing GetApp project using its real
+        ID and data
+      parameters:
+      - name: projectId
+        required: true
+        in: path
+        description: GetApp Project ID (numeric)
+        schema:
+          example: '1'
+          type: string
+      requestBody:
+        required: true
+        description: GetApp project workflow initialization
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - projectType
+              properties:
+                projectType:
+                  type: string
+                  enum:
+                  - web-app
+                  - microservice
+                  - web-app-enhanced
+                  - microservice-enhanced
+                  example: microservice
+                enableEnhancedWorkflows:
+                  type: boolean
+                  example: true
+                  description: Enable enhanced product owner workflow
+                environment:
+                  type: string
+                  enum:
+                  - dev
+                  - qa
+                  - staging
+                  - production
+                  example: production
+                autoCreateWorkflows:
+                  type: boolean
+                  example: true
+                productOwnerConfig:
+                  type: object
+                  properties:
+                    version:
+                      type: string
+                      example: 1.0.0
+                    deviceTargets:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          type:
+                            type: string
+                            enum:
+                            - mobile
+                            - web
+                            - desktop
+                            - tablet
+                          platform:
+                            type: string
+      responses:
+        '201':
+          description: Workflows initialized for GetApp project
+      tags:
+      - Project Policies
+      security:
+      - bearer: []
+  /api/admin/workflow/policies:
+    get:
+      operationId: AdminController_listPolicies
+      summary: List all organization policies (Admin)
+      parameters: []
+      responses:
+        '200':
+          description: List of all policies
+      tags:
+      - Admin - Workflow Management
+    post:
+      operationId: AdminController_createPolicy
+      summary: Create new policy (Admin Only)
+      parameters: []
+      requestBody:
+        required: true
+        description: Policy definition with workflow templates for each role
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: Enterprise Web App Policy
+                description:
+                  type: string
+                  example: Complete workflow policy for enterprise web applications
+                projectType:
+                  type: string
+                  example: web-app
+                policyDef:
+                  type: object
+                  properties:
+                    projectType:
+                      type: string
+                    version:
+                      type: number
+                    description:
+                      type: string
+                    workflows:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          category:
+                            type: string
+                            example: dev-workflow-on-project
+                          templateName:
+                            type: string
+                            example: dev-template
+                          required:
+                            type: boolean
+                          autoCreate:
+                            type: boolean
+                          roles:
+                            type: array
+                            items:
+                              type: string
+      responses:
+        '201':
+          description: Policy created successfully
+      tags:
+      - Admin - Workflow Management
+  /api/admin/workflow/policies/{id}:
+    get:
+      operationId: AdminController_getPolicyById
+      summary: Get specific policy details (Admin)
+      parameters:
+      - name: id
+        required: true
+        in: path
+        description: Policy ID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Policy details
+      tags:
+      - Admin - Workflow Management
+    put:
+      operationId: AdminController_updatePolicy
+      summary: Update existing policy (Admin Only)
+      parameters:
+      - name: id
+        required: true
+        in: path
+        description: Policy ID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Policy updated successfully
+      tags:
+      - Admin - Workflow Management
+    delete:
+      operationId: AdminController_deletePolicy
+      summary: Delete policy (Admin Only)
+      parameters:
+      - name: id
+        required: true
+        in: path
+        description: Policy ID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Policy deleted successfully
+      tags:
+      - Admin - Workflow Management
+  /api/admin/workflow/templates/roles:
+    get:
+      operationId: AdminController_getRoleTemplates
+      summary: Get available role-based workflow templates (Admin)
+      parameters: []
+      responses:
+        '200':
+          description: Available role templates
+      tags:
+      - Admin - Workflow Management
+  /api/admin/workflow/templates/preview:
+    post:
+      operationId: AdminController_previewTemplate
+      summary: Preview workflow template before policy creation (Admin)
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                templateName:
+                  type: string
+                  example: dev-template
+                projectType:
+                  type: string
+                  example: web-app
+                customizations:
+                  type: object
+      responses:
+        '200':
+          description: Template preview
+      tags:
+      - Admin - Workflow Management
+  /api/admin/workflow/stats/organization:
+    get:
+      operationId: AdminController_getOrganizationStats
+      summary: Get organization workflow statistics (Admin)
+      parameters: []
+      responses:
+        '200':
+          description: Organization statistics
+      tags:
+      - Admin - Workflow Management
+  /api/projects:
+    post:
+      operationId: ProjectOwnerController_createProject
+      summary: Create new project (Project Owner)
+      description: Creates a new project and automatically generates workflows based
+        on organization policies
+      parameters: []
+      requestBody:
+        required: true
+        description: Project creation request
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - projectId
+              - projectName
+              - projectType
+              - environment
+              properties:
+                projectId:
+                  type: string
+                  example: my-ecommerce-app
+                  description: Unique project identifier
+                projectName:
+                  type: string
+                  example: My E-commerce App
+                  description: Human readable project name
+                projectType:
+                  type: string
+                  example: web-app
+                  description: Type of project (must match existing policy)
+                description:
+                  type: string
+                  example: Modern e-commerce platform with React and Node.js
+                environment:
+                  type: string
+                  enum:
+                  - dev
+                  - qa
+                  - staging
+                  - production
+                  example: production
+                teamMembers:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      role:
+                        type: string
+                        example: dev-lead
+                      email:
+                        type: string
+                        example: john@company.com
+                      name:
+                        type: string
+                        example: John Smith
+                customSettings:
+                  type: object
+                  example:
+                    notifications: true
+                    slackChannel: '#my-project'
+                    approvalTimeout: 24h
+      responses:
+        '201':
+          description: Project created successfully with auto-generated workflows
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      project:
+                        type: object
+                        properties:
+                          projectId:
+                            type: string
+                          projectName:
+                            type: string
+                          projectType:
+                            type: string
+                          status:
+                            type: string
+                          createdAt:
+                            type: string
+                      workflowsCreated:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            category:
+                              type: string
+                            n8nWorkflowId:
+                              type: string
+                            status:
+                              type: string
+                            autoCreated:
+                              type: boolean
+                      policiesApplied:
+                        type: object
+                        properties:
+                          policyId:
+                            type: string
+                          policyName:
+                            type: string
+                          version:
+                            type: number
+                  message:
+                    type: string
+      tags:
+      - Project Owner - Project Management
+    get:
+      operationId: ProjectOwnerController_listMyProjects
+      summary: List all projects for current user (Project Owner)
+      parameters:
+      - name: status
+        required: true
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: List of user projects
+      tags:
+      - Project Owner - Project Management
+  /api/projects/{projectId}:
+    get:
+      operationId: ProjectOwnerController_getProject
+      summary: Get project details and workflows (Project Owner)
+      parameters:
+      - name: projectId
+        required: true
+        in: path
+        description: Project ID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Project details with associated workflows
+      tags:
+      - Project Owner - Project Management
+    put:
+      operationId: ProjectOwnerController_updateProject
+      summary: Update project settings (Project Owner)
+      parameters:
+      - name: projectId
+        required: true
+        in: path
+        description: Project ID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Project updated successfully
+      tags:
+      - Project Owner - Project Management
+  /api/projects/{projectId}/workflows:
+    get:
+      operationId: ProjectOwnerController_getProjectWorkflows
+      summary: Get all workflows for a project (Project Owner)
+      parameters:
+      - name: projectId
+        required: true
+        in: path
+        description: Project ID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: List of project workflows
+      tags:
+      - Project Owner - Project Management
+  /api/projects/{projectId}/workflows/manual:
+    post:
+      operationId: ProjectOwnerController_createManualWorkflow
+      summary: Manually create additional workflow for project (Project Owner)
+      description: Create workflows that were not auto-created (e.g., optional workflows)
+      parameters:
+      - name: projectId
+        required: true
+        in: path
+        description: Project ID
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                workflowCategory:
+                  type: string
+                  example: product-owner-workflow-on-project
+                  description: Type of workflow to create
+                customizations:
+                  type: object
+                  example:
+                    approvers:
+                    - product-owner@company.com
+                    notificationChannels:
+                    - '#product-team'
+      responses:
+        '201':
+          description: Manual workflow created successfully
+      tags:
+      - Project Owner - Project Management
+  /api/projects/{projectId}/status:
+    get:
+      operationId: ProjectOwnerController_getProjectStatus
+      summary: Get project workflow status overview (Project Owner)
+      parameters:
+      - name: projectId
+        required: true
+        in: path
+        description: Project ID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Project workflow status
+      tags:
+      - Project Owner - Project Management
+  /api/projects/available/project-types:
+    get:
+      operationId: ProjectOwnerController_getAvailableProjectTypes
+      summary: Get available project types (Project Owner)
+      description: Returns project types that have active policies defined by admin
+      parameters: []
+      responses:
+        '200':
+          description: Available project types with their policies
+      tags:
+      - Project Owner - Project Management
+  /api/projects/preview/{projectType}:
+    get:
+      operationId: ProjectOwnerController_previewProjectWorkflows
+      summary: Preview workflows for project type (Project Owner)
+      description: Shows what workflows will be created for a specific project type
+      parameters:
+      - name: projectType
+        required: true
+        in: path
+        description: Project type to preview
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Preview of workflows that will be created
+      tags:
+      - Project Owner - Project Management
+  /api/api/templates:
+    post:
+      operationId: TemplateController_createTemplate
+      summary: Create new policy template
+      description: Creates a new organizational policy template with workflow steps.
+        Validates the template structure and ensures unique naming.
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTemplateDto'
+      responses:
+        '201':
+          description: Template created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateResponseDto'
+        '400':
+          description: Invalid template data or validation failed
+        '409':
+          description: Template with this name already exists
+      tags:
+      - Templates
+      security:
+      - bearer: []
+    get:
+      operationId: TemplateController_listTemplates
+      summary: List all policy templates
+      description: Retrieves a paginated list of all active policy templates with
+        optional filtering by device type, complexity, and search terms.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 'Page number (default: 1)'
+        schema:
+          type: number
+      - name: limit
+        required: false
+        in: query
+        description: 'Items per page (default: 20)'
+        schema:
+          type: number
+      - name: search
+        required: false
+        in: query
+        description: Search in template name or description
+        schema:
+          type: string
+      - name: deviceType
+        required: false
+        in: query
+        description: Filter by device type
+        schema:
+          type: string
+      - name: complexity
+        required: false
+        in: query
+        description: Filter by complexity level
+        schema:
+          enum:
+          - low
+          - medium
+          - high
+          type: string
+      responses:
+        '200':
+          description: Templates retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateListResponseDto'
+      tags:
+      - Templates
+      security:
+      - bearer: []
+  /api/api/templates/{id}:
+    get:
+      operationId: TemplateController_getTemplate
+      summary: Get template by ID
+      description: Retrieves a specific policy template with all its workflow steps
+        and metadata.
+      parameters:
+      - name: id
+        required: true
+        in: path
+        description: Template UUID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Template retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateResponseDto'
+        '404':
+          description: Template not found
+      tags:
+      - Templates
+      security:
+      - bearer: []
+    put:
+      operationId: TemplateController_updateTemplate
+      summary: Update existing template
+      description: Updates an existing policy template. Can modify name, description,
+        steps, metadata, and activation status.
+      parameters:
+      - name: id
+        required: true
+        in: path
+        description: Template UUID
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTemplateDto'
+      responses:
+        '200':
+          description: Template updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateResponseDto'
+        '400':
+          description: Invalid update data or validation failed
+        '404':
+          description: Template not found
+        '409':
+          description: Template name conflict with existing template
+      tags:
+      - Templates
+      security:
+      - bearer: []
+    delete:
+      operationId: TemplateController_deleteTemplate
+      summary: Delete policy template
+      description: Performs a soft delete on the template by setting it as inactive.
+        The template and its data remain in the system for audit purposes.
+      parameters:
+      - name: id
+        required: true
+        in: path
+        description: Template UUID
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Template deleted successfully
+        '404':
+          description: Template not found
+      tags:
+      - Templates
+      security:
+      - bearer: []
+  /api/api/templates/validate:
+    post:
+      operationId: TemplateController_validateTemplate
+      summary: Validate template structure
+      description: Validates a template structure without saving it. Checks for required
+        fields, URL formats, duplicate names, and step ordering.
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ValidateTemplateDto'
+      responses:
+        '200':
+          description: Validation completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationResultDto'
+        '400':
+          description: Invalid validation request
+      tags:
+      - Templates
+      security:
+      - bearer: []
+  /api/api/templates/{id}/activate:
+    post:
+      operationId: TemplateController_activateTemplate
+      summary: Activate template
+      description: Activates a previously deactivated template, making it available
+        for creating workflow instances.
+      parameters:
+      - name: id
+        required: true
+        in: path
+        description: Template UUID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Template activated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateResponseDto'
+        '404':
+          description: Template not found
+      tags:
+      - Templates
+      security:
+      - bearer: []
+  /api/api/templates/{id}/deactivate:
+    post:
+      operationId: TemplateController_deactivateTemplate
+      summary: Deactivate template
+      description: Deactivates a template, preventing it from being used to create
+        new workflow instances. Existing instances remain unaffected.
+      parameters:
+      - name: id
+        required: true
+        in: path
+        description: Template UUID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Template deactivated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateResponseDto'
+        '404':
+          description: Template not found
+      tags:
+      - Templates
+      security:
+      - bearer: []
+  /api/api/templates/device-types/{deviceType}:
+    get:
+      operationId: TemplateController_getTemplatesByDeviceType
+      summary: Get templates by device type
+      description: Retrieves all active templates for a specific device type, useful
+        for device-specific workflow selection.
+      parameters:
+      - name: deviceType
+        required: true
+        in: path
+        description: Device type identifier
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Templates retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TemplateResponseDto'
+      tags:
+      - Templates
+      security:
+      - bearer: []
+  /api/api/instances/bulk/start:
+    post:
+      operationId: InstanceController_bulkStartInstances
+      summary: Bulk start instances
+      description: Starts multiple workflow instances simultaneously. Useful for batch
+        processing.
+      parameters: []
+      responses:
+        '200':
+          description: Instances started successfully
+      tags:
+      - Instances
+      security:
+      - bearer: []
+  /api/api/instances/bulk/cancel:
+    post:
+      operationId: InstanceController_bulkCancelInstances
+      summary: Bulk cancel instances
+      description: Cancels multiple workflow instances simultaneously.
+      parameters: []
+      responses:
+        '200':
+          description: Instances cancelled successfully
+      tags:
+      - Instances
+      security:
+      - bearer: []
+  /api/api/instances:
+    post:
+      operationId: InstanceController_createInstance
+      summary: Create workflow instance from template
+      description: Creates a new workflow instance from an active policy template.
+        Initializes all steps in pending status and sets up execution tracking.
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateInstanceDto'
+      responses:
+        '201':
+          description: Instance created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstanceResponseDto'
+        '400':
+          description: Invalid template or instance data
+        '404':
+          description: Template not found or inactive
+      tags:
+      - Instances
+      security:
+      - bearer: []
+    get:
+      operationId: InstanceController_listInstances
+      summary: List workflow instances
+      description: Retrieves a paginated list of workflow instances with optional
+        filtering by status, template, and assignee.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 'Page number (default: 1)'
+        schema:
+          type: number
+      - name: limit
+        required: false
+        in: query
+        description: 'Items per page (default: 20)'
+        schema:
+          type: number
+      - name: status
+        required: false
+        in: query
+        description: Filter by instance status
+        schema:
+          enum:
+          - pending
+          - running
+          - completed
+          - failed
+          - cancelled
+          - paused
+          type: string
+      - name: templateId
+        required: false
+        in: query
+        description: Filter by template ID
+        schema:
+          type: string
+      - name: assignedTo
+        required: false
+        in: query
+        description: Filter by assigned user
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Instances retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstanceListResponseDto'
+      tags:
+      - Instances
+      security:
+      - bearer: []
+  /api/api/instances/monitoring/dashboard:
+    get:
+      operationId: InstanceController_getMonitoringDashboard
+      summary: Get instance monitoring dashboard
+      description: Retrieves aggregated statistics for instance monitoring and dashboard
+        display.
+      parameters: []
+      responses:
+        '200':
+          description: Dashboard data retrieved successfully
+      tags:
+      - Instances
+      security:
+      - bearer: []
+  /api/api/instances/monitoring/performance:
+    get:
+      operationId: InstanceController_getPerformanceMetrics
+      summary: Get performance metrics
+      description: Retrieves performance metrics for workflow instances including
+        execution times and success rates.
+      parameters: []
+      responses:
+        '200':
+          description: Performance metrics retrieved successfully
+      tags:
+      - Instances
+      security:
+      - bearer: []
+  /api/api/instances/{id}:
+    get:
+      operationId: InstanceController_getInstance
+      summary: Get instance by ID
+      description: Retrieves a specific workflow instance with all its steps, execution
+        stats, and template information.
+      parameters:
+      - name: id
+        required: true
+        in: path
+        description: Instance UUID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Instance retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstanceResponseDto'
+        '404':
+          description: Instance not found
+      tags:
+      - Instances
+      security:
+      - bearer: []
+    put:
+      operationId: InstanceController_updateInstance
+      summary: Update instance
+      description: Updates an existing workflow instance. Can modify status, context,
+        variables, and assignment.
+      parameters:
+      - name: id
+        required: true
+        in: path
+        description: Instance UUID
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateInstanceDto'
+      responses:
+        '200':
+          description: Instance updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstanceResponseDto'
+        '404':
+          description: Instance not found
+      tags:
+      - Instances
+      security:
+      - bearer: []
+    delete:
+      operationId: InstanceController_deleteInstance
+      summary: Delete instance
+      description: Permanently deletes a workflow instance and all its associated
+        data.
+      parameters:
+      - name: id
+        required: true
+        in: path
+        description: Instance UUID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Instance deleted successfully
+      tags:
+      - Instances
+      security:
+      - bearer: []
+  /api/api/instances/{id}/start:
+    post:
+      operationId: InstanceController_startInstance
+      summary: Start instance execution
+      description: Initiates the execution of a workflow instance. Changes status
+        to running and begins processing steps.
+      parameters:
+      - name: id
+        required: true
+        in: path
+        description: Instance UUID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Instance started successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstanceActionResponseDto'
+        '400':
+          description: Instance cannot be started
+      tags:
+      - Instances
+      security:
+      - bearer: []
+  /api/api/instances/{id}/pause:
+    post:
+      operationId: InstanceController_pauseInstance
+      summary: Pause instance execution
+      description: Pauses the execution of a running workflow instance. Current step
+        continues, but no new steps are started.
+      parameters:
+      - name: id
+        required: true
+        in: path
+        description: Instance UUID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Instance paused successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstanceActionResponseDto'
+      tags:
+      - Instances
+      security:
+      - bearer: []
+  /api/api/instances/{id}/cancel:
+    post:
+      operationId: InstanceController_cancelInstance
+      summary: Cancel instance execution
+      description: Cancels the execution of a workflow instance. Stops all pending
+        and running steps.
+      parameters:
+      - name: id
+        required: true
+        in: path
+        description: Instance UUID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Instance cancelled successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstanceActionResponseDto'
+      tags:
+      - Instances
+      security:
+      - bearer: []
+  /api/api/instances/{instanceId}/steps/{stepId}/trigger:
+    post:
+      operationId: InstanceController_triggerStep
+      summary: Trigger step execution
+      description: Manually triggers the execution of a specific step within a workflow
+        instance.
+      parameters:
+      - name: instanceId
+        required: true
+        in: path
+        description: Instance UUID
+        schema:
+          type: string
+      - name: stepId
+        required: true
+        in: path
+        description: Step UUID
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TriggerInstanceDto'
+      responses:
+        '200':
+          description: Step triggered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstanceActionResponseDto'
+      tags:
+      - Instances
+      security:
+      - bearer: []
+  /api/api/instances/{instanceId}/steps/{stepId}/complete:
+    post:
+      operationId: InstanceController_completeStep
+      summary: Complete step execution
+      description: Marks a step as completed and provides output data for the next
+        step.
+      parameters:
+      - name: instanceId
+        required: true
+        in: path
+        description: Instance UUID
+        schema:
+          type: string
+      - name: stepId
+        required: true
+        in: path
+        description: Step UUID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Step completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstanceActionResponseDto'
+      tags:
+      - Instances
+      security:
+      - bearer: []
+  /api/api/instances/template/{templateId}:
+    get:
+      operationId: InstanceController_getInstancesByTemplate
+      summary: Get instances by template
+      description: Retrieves all instances created from a specific template with optional
+        filtering.
+      parameters:
+      - name: templateId
+        required: true
+        in: path
+        description: Template UUID
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Page number
+        schema:
+          type: number
+      - name: limit
+        required: false
+        in: query
+        description: Items per page
+        schema:
+          type: number
+      - name: status
+        required: false
+        in: query
+        schema:
+          enum:
+          - pending
+          - running
+          - completed
+          - failed
+          - cancelled
+          - paused
+          type: string
+      responses:
+        '200':
+          description: Instances retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstanceListResponseDto'
+      tags:
+      - Instances
+      security:
+      - bearer: []
+  /api/api/instances/user/{userId}:
+    get:
+      operationId: InstanceController_getInstancesByUser
+      summary: Get instances by user
+      description: Retrieves all instances assigned to a specific user with optional
+        filtering.
+      parameters:
+      - name: userId
+        required: true
+        in: path
+        description: User ID
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Page number
+        schema:
+          type: number
+      - name: limit
+        required: false
+        in: query
+        description: Items per page
+        schema:
+          type: number
+      - name: status
+        required: false
+        in: query
+        schema:
+          enum:
+          - pending
+          - running
+          - completed
+          - failed
+          - cancelled
+          - paused
+          type: string
+      responses:
+        '200':
+          description: Instances retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstanceListResponseDto'
+      tags:
+      - Instances
+      security:
+      - bearer: []
+  /api/api/instances/{instanceId}/steps/{stepId}/assign:
+    post:
+      operationId: InstanceController_assignStep
+      summary: Assign step to user
+      description: Assigns a specific step to a user for manual execution.
+      parameters:
+      - name: instanceId
+        required: true
+        in: path
+        description: Instance UUID
+        schema:
+          type: string
+      - name: stepId
+        required: true
+        in: path
+        description: Step UUID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Step assigned successfully
+      tags:
+      - Instances
+      security:
+      - bearer: []
+  /api/api/logs:
+    get:
+      operationId: AuditController_getLogs
+      summary: Query audit logs
+      description: Retrieves audit logs with advanced filtering, searching, and pagination.
+        Supports filtering by action type, user, template, instance, severity, and
+        date range.
+      parameters:
+      - name: action
+        required: false
+        in: query
+        description: Filter by action type
+        schema:
+          enum:
+          - template_created
+          - template_updated
+          - template_deleted
+          - template_activated
+          - template_deactivated
+          - instance_created
+          - instance_started
+          - instance_completed
+          - instance_failed
+          - instance_cancelled
+          - step_started
+          - step_completed
+          - step_failed
+          - step_skipped
+          - step_assigned
+          - user_login
+          - user_logout
+          - role_assigned
+          - role_removed
+          - webhook_triggered
+          - webhook_failed
+          - validation_performed
+          - system_error
+          - system_warning
+          - system_info
+          type: string
+      - name: userId
+        required: false
+        in: query
+        description: Filter by user ID
+        schema:
+          type: string
+      - name: templateId
+        required: false
+        in: query
+        description: Filter by template ID
+        schema:
+          type: string
+      - name: instanceId
+        required: false
+        in: query
+        description: Filter by instance ID
+        schema:
+          type: string
+      - name: projectId
+        required: false
+        in: query
+        description: Filter by project ID
+        schema:
+          type: string
+      - name: severity
+        required: false
+        in: query
+        description: Filter by severity level
+        schema:
+          enum:
+          - info
+          - warning
+          - error
+          - success
+          type: string
+      - name: fromDate
+        required: false
+        in: query
+        description: Filter from date (ISO string)
+        schema:
+          type: string
+      - name: toDate
+        required: false
+        in: query
+        description: Filter to date (ISO string)
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: Search in description and user name
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: 'Page number (default: 1)'
+        schema:
+          default: 1
+          type: number
+      - name: limit
+        required: false
+        in: query
+        description: 'Items per page (default: 50, max: 100)'
+        schema:
+          default: 50
+          type: number
+      - name: sortBy
+        required: false
+        in: query
+        description: 'Sort field (default: createdAt)'
+        schema:
+          default: createdAt
+          type: string
+      - name: sortOrder
+        required: false
+        in: query
+        description: 'Sort direction (default: desc)'
+        schema:
+          enum:
+          - asc
+          - desc
+          type: string
+      responses:
+        '200':
+          description: Audit logs retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLogListResponseDto'
+      tags:
+      - Audit Logs
+      security:
+      - bearer: []
+  /api/api/logs/templates/{templateId}:
+    get:
+      operationId: AuditController_getTemplateAuditLogs
+      summary: Get audit logs for template
+      description: Retrieves all audit logs related to a specific policy template,
+        including creation, updates, activations, and instance launches.
+      parameters:
+      - name: templateId
+        required: true
+        in: path
+        description: Template UUID
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: 'Page number (default: 1)'
+        schema:
+          type: number
+      - name: limit
+        required: false
+        in: query
+        description: 'Items per page (default: 50)'
+        schema:
+          type: number
+      responses:
+        '200':
+          description: Template audit logs retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLogListResponseDto'
+      tags:
+      - Audit Logs
+      security:
+      - bearer: []
+  /api/api/logs/instances/{instanceId}:
+    get:
+      operationId: AuditController_getInstanceAuditLogs
+      summary: Get audit logs for instance
+      description: Retrieves all audit logs related to a specific workflow instance,
+        including creation, status changes, step executions, and completions.
+      parameters:
+      - name: instanceId
+        required: true
+        in: path
+        description: Instance UUID
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: 'Page number (default: 1)'
+        schema:
+          type: number
+      - name: limit
+        required: false
+        in: query
+        description: 'Items per page (default: 50)'
+        schema:
+          type: number
+      responses:
+        '200':
+          description: Instance audit logs retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLogListResponseDto'
+      tags:
+      - Audit Logs
+      security:
+      - bearer: []
+  /api/api/logs/users/{userId}:
+    get:
+      operationId: AuditController_getUserAuditLogs
+      summary: Get audit logs for user
+      description: Retrieves all audit logs for actions performed by a specific user
+        across all templates and instances.
+      parameters:
+      - name: userId
+        required: true
+        in: path
+        description: User ID
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: 'Page number (default: 1)'
+        schema:
+          type: number
+      - name: limit
+        required: false
+        in: query
+        description: 'Items per page (default: 50)'
+        schema:
+          type: number
+      responses:
+        '200':
+          description: User audit logs retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLogListResponseDto'
+      tags:
+      - Audit Logs
+      security:
+      - bearer: []
+  /api/api/logs/errors/recent:
+    get:
+      operationId: AuditController_getRecentErrors
+      summary: Get recent system errors
+      description: Retrieves recent system errors and failures for monitoring and
+        troubleshooting purposes.
+      parameters:
+      - name: hours
+        required: false
+        in: query
+        description: 'Hours to look back (default: 24)'
+        schema:
+          type: number
+      responses:
+        '200':
+          description: Recent errors retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditLogResponseDto'
+      tags:
+      - Audit Logs
+      security:
+      - bearer: []
+  /api/api/logs/activity/summary:
+    get:
+      operationId: AuditController_getActivitySummary
+      summary: Get system activity summary
+      description: Provides a comprehensive summary of system activity including total
+        actions, unique users, top actions, and daily activity trends.
+      parameters:
+      - name: days
+        required: false
+        in: query
+        description: 'Days to include in summary (default: 7)'
+        schema:
+          type: number
+      responses:
+        '200':
+          description: Activity summary retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  totalActions:
+                    type: number
+                    description: Total number of actions
+                  uniqueUsers:
+                    type: number
+                    description: Number of unique users
+                  topActions:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        action:
+                          type: string
+                          description: Action type
+                        count:
+                          type: number
+                          description: Number of occurrences
+                  dailyActivity:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        date:
+                          type: string
+                          description: Date (YYYY-MM-DD)
+                        count:
+                          type: number
+                          description: Number of actions on that date
+      tags:
+      - Audit Logs
+      security:
+      - bearer: []
+  /api/api/logs/security/failed-attempts:
+    get:
+      operationId: AuditController_getFailedSecurityAttempts
+      summary: Get failed security attempts
+      description: Retrieves audit logs for failed login attempts, unauthorized access,
+        and security-related events.
+      parameters:
+      - name: hours
+        required: false
+        in: query
+        description: 'Hours to look back (default: 24)'
+        schema:
+          type: number
+      - name: page
+        required: false
+        in: query
+        description: 'Page number (default: 1)'
+        schema:
+          type: number
+      - name: limit
+        required: false
+        in: query
+        description: 'Items per page (default: 50)'
+        schema:
+          type: number
+      responses:
+        '200':
+          description: Security events retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLogListResponseDto'
+      tags:
+      - Audit Logs
+      security:
+      - bearer: []
+  /api/api/logs/performance/metrics:
+    get:
+      operationId: AuditController_getPerformanceMetrics
+      summary: Get performance metrics
+      description: Retrieves performance-related audit logs including execution times,
+        completion rates, and system performance indicators.
+      parameters:
+      - name: days
+        required: false
+        in: query
+        description: 'Days to include in metrics (default: 7)'
+        schema:
+          type: number
+      responses:
+        '200':
+          description: Performance metrics retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  totalExecutions:
+                    type: number
+                  completedExecutions:
+                    type: number
+                  failedExecutions:
+                    type: number
+                  successRate:
+                    type: number
+                  averageExecutionTime:
+                    type: number
+                  slowestExecutions:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AuditLogResponseDto'
+                  dailyPerformance:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        date:
+                          type: string
+                        avgTime:
+                          type: number
+                        count:
+                          type: number
+      tags:
+      - Audit Logs
+      security:
+      - bearer: []
+  /api/api/logs/security/events:
+    get:
+      operationId: AuditController_getSecurityEvents
+      summary: Get security events
+      description: Retrieves security-related audit logs including failed login attempts,
+        unauthorized access, and security violations.
+      parameters:
+      - name: hours
+        required: false
+        in: query
+        description: 'Hours to look back (default: 24)'
+        schema:
+          type: number
+      responses:
+        '200':
+          description: Security events retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditLogResponseDto'
+      tags:
+      - Audit Logs
+      security:
+      - bearer: []
+  /api/api/logs/system/health:
+    get:
+      operationId: AuditController_getSystemHealth
+      summary: Get system health status
+      description: Provides a comprehensive system health assessment including error
+        rates, recent issues, and recommendations.
+      parameters: []
+      responses:
+        '200':
+          description: System health status retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  totalLogs:
+                    type: number
+                    description: Total logs in last 24 hours
+                  errorRate:
+                    type: number
+                    description: Error rate percentage
+                  recentErrors:
+                    type: number
+                    description: Errors in last hour
+                  systemStatus:
+                    type: string
+                    enum:
+                    - healthy
+                    - warning
+                    - critical
+                    description: Overall system status
+                  recommendations:
+                    type: array
+                    items:
+                      type: string
+                    description: System recommendations
+      tags:
+      - Audit Logs
+      security:
+      - bearer: []
+  /api/api/logs/export:
+    get:
+      operationId: AuditController_exportLogs
+      summary: Export audit logs
+      description: Exports audit logs in various formats for compliance reporting
+        and analysis.
+      parameters:
+      - name: format
+        required: false
+        in: query
+        description: 'Export format (default: json)'
+        schema:
+          enum:
+          - json
+          - csv
+          - xml
+          type: string
+      - name: fromDate
+        required: false
+        in: query
+        description: Start date for export
+        schema:
+          type: string
+      - name: toDate
+        required: false
+        in: query
+        description: End date for export
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Audit logs exported successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  format:
+                    type: string
+                  totalRecords:
+                    type: number
+                  data:
+                    type: string
+                    description: Base64 encoded export data
+                  filename:
+                    type: string
+                  exportedAt:
+                    type: string
+      tags:
+      - Audit Logs
+      security:
+      - bearer: []
+  /api/api/logs/test-public:
+    get:
+      operationId: AuditController_testPublic
+      summary: Test public endpoint
+      description: Simple test endpoint to verify @Public() decorator is working.
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+      - Audit Logs
+      security:
+      - bearer: []
+  /api/api/webhooks/validate:
+    post:
+      operationId: WebhookController_validateWebhook
+      summary: Validate webhook connectivity
+      description: Tests webhook endpoint connectivity by making an HTTP request and
+        validating the response. Supports GET, POST, PUT, and HEAD methods with custom
+        headers and payloads.
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookValidationDto'
+      responses:
+        '200':
+          description: Webhook validation completed (check isValid field for result)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookValidationResponseDto'
+        '400':
+          description: Invalid validation request
+      tags:
+      - Webhook Validation
+      security:
+      - bearer: []
+  /api/api/webhooks/validate/batch:
+    post:
+      operationId: WebhookController_validateMultipleWebhooks
+      summary: Validate multiple webhooks
+      description: Validates multiple webhook endpoints in parallel, useful for testing
+        all webhooks in a template or across multiple templates.
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: string
+      responses:
+        '200':
+          description: Batch webhook validation completed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                      description: Webhook identifier
+                    result:
+                      $ref: '#/components/schemas/WebhookValidationResponseDto'
+        '400':
+          description: Invalid batch validation request
+      tags:
+      - Webhook Validation
+      security:
+      - bearer: []
+  /api/api/webhooks/history:
+    get:
+      operationId: WebhookController_getValidationHistory
+      summary: Get webhook validation history
+      description: Retrieves historical webhook validation attempts with optional
+        filtering by URL. Useful for monitoring webhook reliability over time.
+      parameters:
+      - name: url
+        required: false
+        in: query
+        description: Filter by specific webhook URL
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: 'Page number (default: 1)'
+        schema:
+          type: number
+      - name: limit
+        required: false
+        in: query
+        description: 'Items per page (default: 50)'
+        schema:
+          type: number
+      responses:
+        '200':
+          description: Webhook validation history retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  validations:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        url:
+                          type: string
+                        method:
+                          type: string
+                        isValid:
+                          type: boolean
+                        statusCode:
+                          type: number
+                        responseTime:
+                          type: number
+                        message:
+                          type: string
+                        timestamp:
+                          type: string
+                          format: date-time
+                        userId:
+                          type: string
+                        userName:
+                          type: string
+                  total:
+                    type: number
+                  page:
+                    type: number
+                  limit:
+                    type: number
+      tags:
+      - Webhook Validation
+      security:
+      - bearer: []
+  /api/api/webhooks/test/template:
+    post:
+      operationId: WebhookController_testTemplateWebhooks
+      summary: Test all webhooks in a template
+      description: Validates all webhook URLs defined in a specific policy template,
+        providing a comprehensive connectivity report.
+      parameters: []
+      responses:
+        '200':
+          description: Template webhooks tested successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  templateId:
+                    type: string
+                  templateName:
+                    type: string
+                  totalWebhooks:
+                    type: number
+                  validWebhooks:
+                    type: number
+                  invalidWebhooks:
+                    type: number
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        stepName:
+                          type: string
+                        url:
+                          type: string
+                        result:
+                          $ref: '#/components/schemas/WebhookValidationResponseDto'
+      tags:
+      - Webhook Validation
+      security:
+      - bearer: []
+  /api/api/webhooks/test/connectivity:
+    post:
+      operationId: WebhookController_testConnectivity
+      summary: Quick connectivity test
+      description: Performs a quick HEAD request to test basic connectivity without
+        sending payload data. Useful for initial endpoint verification.
+      parameters: []
+      responses:
+        '200':
+          description: Connectivity test completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookValidationResponseDto'
+      tags:
+      - Webhook Validation
+      security:
+      - bearer: []
+  /api/api/webhooks/stats:
+    get:
+      operationId: WebhookController_getWebhookStats
+      summary: Get webhook validation statistics
+      description: Provides statistical overview of webhook validations including
+        success rates, average response times, and failure patterns.
+      parameters:
+      - name: days
+        required: false
+        in: query
+        description: 'Days to include in statistics (default: 7)'
+        schema:
+          type: number
+      responses:
+        '200':
+          description: Webhook statistics retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  totalValidations:
+                    type: number
+                  successfulValidations:
+                    type: number
+                  failedValidations:
+                    type: number
+                  successRate:
+                    type: number
+                  averageResponseTime:
+                    type: number
+                  commonErrors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        errorCode:
+                          type: string
+                        count:
+                          type: number
+                        percentage:
+                          type: number
+                  topSlowWebhooks:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        url:
+                          type: string
+                        averageResponseTime:
+                          type: number
+                        validationCount:
+                          type: number
+      tags:
+      - Webhook Validation
+      security:
+      - bearer: []
+  /api/api/webhooks/health-check:
+    post:
+      operationId: WebhookController_performHealthCheck
+      summary: Perform webhook health check
+      description: Performs comprehensive health checks on webhook endpoints including
+        connectivity, response time, status codes, and payload support.
+      parameters: []
+      responses:
+        '200':
+          description: Health check completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url:
+                    type: string
+                  isHealthy:
+                    type: boolean
+                  checks:
+                    type: object
+                    properties:
+                      connectivity:
+                        type: boolean
+                      responseTime:
+                        type: boolean
+                      statusCode:
+                        type: boolean
+                      payloadSupport:
+                        type: boolean
+                  metrics:
+                    type: object
+                    properties:
+                      responseTime:
+                        type: number
+                      statusCode:
+                        type: number
+                      uptime:
+                        type: number
+                  recommendations:
+                    type: array
+                    items:
+                      type: string
+      tags:
+      - Webhook Validation
+      security:
+      - bearer: []
+  /api/api/execution/{instanceId}/start:
+    post:
+      operationId: ExecutionController_startExecution
+      summary: Start workflow execution
+      description: Initiates execution of a workflow instance, starting from the first
+        step.
+      parameters:
+      - name: instanceId
+        required: true
+        in: path
+        description: Instance UUID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Execution started successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  instanceId:
+                    type: string
+                  currentStepIndex:
+                    type: number
+                  totalSteps:
+                    type: number
+                  completedSteps:
+                    type: number
+                  failedSteps:
+                    type: number
+                  executionState:
+                    type: string
+                  message:
+                    type: string
+      tags:
+      - Workflow Execution Control
+      security:
+      - bearer: []
+  /api/api/execution/{instanceId}/pause:
+    post:
+      operationId: ExecutionController_pauseExecution
+      summary: Pause workflow execution
+      description: Pauses the execution of a workflow instance, allowing for manual
+        intervention.
+      parameters:
+      - name: instanceId
+        required: true
+        in: path
+        description: Instance UUID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Execution paused successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  instanceId:
+                    type: string
+                  executionState:
+                    type: string
+                  message:
+                    type: string
+      tags:
+      - Workflow Execution Control
+      security:
+      - bearer: []
+  /api/api/execution/{instanceId}/resume:
+    post:
+      operationId: ExecutionController_resumeExecution
+      summary: Resume workflow execution
+      description: Resumes the execution of a paused workflow instance.
+      parameters:
+      - name: instanceId
+        required: true
+        in: path
+        description: Instance UUID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Execution resumed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  instanceId:
+                    type: string
+                  executionState:
+                    type: string
+                  message:
+                    type: string
+      tags:
+      - Workflow Execution Control
+      security:
+      - bearer: []
+  /api/api/execution/{instanceId}/cancel:
+    post:
+      operationId: ExecutionController_cancelExecution
+      summary: Cancel workflow execution
+      description: Cancels the execution of a workflow instance, stopping all pending
+        and running steps.
+      parameters:
+      - name: instanceId
+        required: true
+        in: path
+        description: Instance UUID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Execution cancelled successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  instanceId:
+                    type: string
+                  executionState:
+                    type: string
+                  message:
+                    type: string
+      tags:
+      - Workflow Execution Control
+      security:
+      - bearer: []
+  /api/api/execution/{instanceId}/retry:
+    post:
+      operationId: ExecutionController_retryExecution
+      summary: Retry workflow execution
+      description: Retries the execution of a failed workflow instance, resetting
+        all steps to pending state.
+      parameters:
+      - name: instanceId
+        required: true
+        in: path
+        description: Instance UUID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Execution retry initiated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  instanceId:
+                    type: string
+                  executionState:
+                    type: string
+                  message:
+                    type: string
+      tags:
+      - Workflow Execution Control
+      security:
+      - bearer: []
+  /api/api/execution/{instanceId}/status:
+    get:
+      operationId: ExecutionController_getExecutionStatus
+      summary: Get execution status
+      description: Retrieves the current execution status of a workflow instance including
+        progress and metrics.
+      parameters:
+      - name: instanceId
+        required: true
+        in: path
+        description: Instance UUID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Execution status retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  instanceId:
+                    type: string
+                  currentStepIndex:
+                    type: number
+                  totalSteps:
+                    type: number
+                  completedSteps:
+                    type: number
+                  failedSteps:
+                    type: number
+                  executionState:
+                    type: string
+                  message:
+                    type: string
+      tags:
+      - Workflow Execution Control
+      security:
+      - bearer: []
+  /api/api/execution/steps/{stepId}/execute:
+    post:
+      operationId: ExecutionController_executeStep
+      summary: Execute step
+      description: Manually triggers the execution of a specific step within a workflow
+        instance.
+      parameters:
+      - name: stepId
+        required: true
+        in: path
+        description: Step UUID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Step executed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  stepId:
+                    type: string
+                  stepName:
+                    type: string
+                  executionState:
+                    type: string
+                  duration:
+                    type: number
+                  message:
+                    type: string
+      tags:
+      - Workflow Execution Control
+      security:
+      - bearer: []
+  /api/api/execution/steps/{stepId}/skip:
+    post:
+      operationId: ExecutionController_skipStep
+      summary: Skip step
+      description: Skips the execution of a specific step within a workflow instance.
+      parameters:
+      - name: stepId
+        required: true
+        in: path
+        description: Step UUID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Step skipped successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  stepId:
+                    type: string
+                  stepName:
+                    type: string
+                  executionState:
+                    type: string
+                  message:
+                    type: string
+      tags:
+      - Workflow Execution Control
+      security:
+      - bearer: []
+  /api/api/execution/steps/{stepId}/retry:
+    post:
+      operationId: ExecutionController_retryStep
+      summary: Retry step
+      description: Retries the execution of a failed step within a workflow instance.
+      parameters:
+      - name: stepId
+        required: true
+        in: path
+        description: Step UUID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Step retry initiated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  stepId:
+                    type: string
+                  stepName:
+                    type: string
+                  executionState:
+                    type: string
+                  duration:
+                    type: number
+                  message:
+                    type: string
+      tags:
+      - Workflow Execution Control
+      security:
+      - bearer: []
+  /api/api/execution/steps/{stepId}/status:
+    get:
+      operationId: ExecutionController_getStepExecutionStatus
+      summary: Get step execution status
+      description: Retrieves the current execution status of a specific step within
+        a workflow instance.
+      parameters:
+      - name: stepId
+        required: true
+        in: path
+        description: Step UUID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Step status retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  stepId:
+                    type: string
+                  stepName:
+                    type: string
+                  executionState:
+                    type: string
+                  duration:
+                    type: number
+                  message:
+                    type: string
+      tags:
+      - Workflow Execution Control
+      security:
+      - bearer: []
+info:
+  title: GetApp Workflow API
+  description: Policy-driven workflow management system with Keycloak SSO integration
+  version: '1.0'
+  contact: {}
+tags:
+- name: Authentication
+  description: Keycloak SSO and JWT authentication endpoints
+- name: Workflow Management
+  description: Core workflow operations and n8n integration
+- name: Project Policies
+  description: Policy-based project workflow management
+- name: Admin
+  description: Administrative operations
+servers: []
+components:
+  securitySchemes:
+    bearer:
+      scheme: bearer
+      bearerFormat: JWT
+      type: http
+  schemas:
+    N8nHealth:
+      type: object
+      properties:
+        status:
+          type: string
+          description: Health status of the n8n instance
+          example: ok
+        version:
+          type: string
+          description: Version of the n8n instance
+          example: 1.97.1
+        n8nUrl:
+          type: string
+          description: N8N instance URL
+          example: https://n8n.apps.getapp.sh
+        instanceId:
+          type: string
+          description: N8N instance ID (truncated)
+          example: 3f9c77b3...
+      required:
+      - status
+      - version
+      - n8nUrl
+      - instanceId
+    CreateWorkflowRequest:
+      type: object
+      properties:
+        projectId:
+          type: string
+          description: Project identifier
+          example: my-ecommerce-app
+        projectType:
+          type: string
+          description: Type of project
+          example: web-app
+          enum:
+          - web-app
+          - microservice
+          - mobile-app
+          - template-management
+        category:
+          type: string
+          description: Workflow category
+          example: dev-workflow-on-project
+        roles:
+          description: Required roles for workflow execution
+          example:
+          - developer
+          - manager
+          type: array
+          items:
+            type: string
+        deviceTypes:
+          description: Supported device types
+          example:
+          - mobile
+          - desktop
+          type: array
+          items:
+            type: string
+        metadata:
+          type: object
+          description: Additional metadata for the workflow
+        assignedRoles:
+          description: Pre-assigned roles
+          example:
+          - admin
+          type: array
+          items:
+            type: string
+      required:
+      - projectId
+      - projectType
+      - category
+      - roles
+    Stage:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum:
+          - intake
+          - approval
+          - agent_action
+          - notify
+        roles:
+          type: array
+          items:
+            type: string
+        action:
+          type: string
+        target:
+          type: string
+        message:
+          type: string
+        timeoutHours:
+          type: number
+        when:
+          type: object
+      required:
+      - id
+      - type
+      - roles
+      - action
+      - target
+      - message
+      - timeoutHours
+      - when
+    TemplateDef:
+      type: object
+      properties:
+        description:
+          type: string
+        stages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Stage'
+      required:
+      - description
+      - stages
+    WorkflowTemplate:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        projectType:
+          type: string
+        category:
+          type: string
+        version:
+          type: number
+        active:
+          type: boolean
+        templateDef:
+          $ref: '#/components/schemas/TemplateDef'
+        createdAt:
+          type: string
+        createdBy:
+          type: string
+      required:
+      - id
+      - name
+      - projectType
+      - category
+      - version
+      - active
+      - templateDef
+      - createdAt
+      - createdBy
+    PreviewWorkflowResponse:
+      type: object
+      properties:
+        template:
+          $ref: '#/components/schemas/WorkflowTemplate'
+        appliedStages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Stage'
+        n8nPayload:
+          type: object
+      required:
+      - template
+      - appliedStages
+      - n8nPayload
+    ProjectWorkflowMap:
+      type: object
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+        category:
+          type: string
+        templateId:
+          type: string
+          nullable: true
+        templateVersion:
+          type: number
+        n8nWorkflowId:
+          type: object
+          nullable: true
+        version:
+          type: number
+        status:
+          type: string
+          enum:
+          - active
+          - archived
+          - superseded
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+        lastExecutionId:
+          type: object
+          nullable: true
+        lastExecutionAt:
+          type: string
+          nullable: true
+        metadata:
+          type: object
+          nullable: true
+        updatedAt:
+          type: string
+      required:
+      - id
+      - projectId
+      - category
+      - templateId
+      - templateVersion
+      - n8nWorkflowId
+      - version
+      - status
+      - createdBy
+      - createdAt
+      - lastExecutionId
+      - lastExecutionAt
+      - metadata
+      - updatedAt
+    CreateWorkflowResponse:
+      type: object
+      properties:
+        n8nWorkflowId:
+          type: string
+        mapping:
+          $ref: '#/components/schemas/ProjectWorkflowMap'
+        appliedStages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Stage'
+      required:
+      - n8nWorkflowId
+      - mapping
+      - appliedStages
+    N8nWorkflow:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier of the workflow
+          example: ZiL9JIg3s555mGuI
+        name:
+          type: string
+          description: Name of the workflow
+          example: Expense Approval
+        active:
+          type: boolean
+          description: Whether the workflow is active
+          example: true
+        nodes:
+          type: array
+          description: Array of workflow nodes
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              type:
+                type: string
+              parameters:
+                type: object
+              position:
+                type: array
+                items:
+                  type: number
+        connections:
+          type: object
+          description: Node connections configuration
+          example:
+            Node1:
+              main:
+              - - node: Node2
+                  type: main
+                  index: 0
+        settings:
+          type: object
+          description: Workflow settings
+          example:
+            saveExecutionProgress: true
+            saveManualExecutions: true
+        tags:
+          description: Workflow tags
+          example:
+          - approval
+          - expense
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          description: Workflow creation timestamp
+          example: '2024-01-01T00:00:00.000Z'
+        updatedAt:
+          type: string
+          description: Workflow last update timestamp
+          example: '2024-01-01T00:00:00.000Z'
+      required:
+      - id
+      - name
+      - active
+      - nodes
+      - connections
+      - createdAt
+      - updatedAt
+    ActivateWorkflowRequest:
+      type: object
+      properties:
+        workflowId:
+          type: string
+        active:
+          type: boolean
+      required:
+      - workflowId
+      - active
+    RunWorkflowRequest:
+      type: object
+      properties:
+        workflowInstanceId:
+          type: string
+          description: UUID of workflow mapping or n8n workflow ID
+          example: 123e4567-e89b-42d3-a456-556642440000
+        inputs:
+          type: object
+          description: Input data for workflow execution
+          example:
+            userId: 123
+            amount: 1000
+      required:
+      - workflowInstanceId
+    N8nExecution:
+      type: object
+      properties:
+        id:
+          type: number
+          description: Unique identifier of the execution
+          example: 1
+        finished:
+          type: boolean
+          description: Whether the execution has finished
+          example: true
+        mode:
+          type: string
+          description: Execution mode
+          example: manual
+        retryOf:
+          type: string
+          description: ID of the execution this is retrying
+          example: '123'
+        retrySuccessId:
+          type: string
+          description: ID of the successful retry
+          example: '124'
+        startedAt:
+          type: string
+          description: Execution start timestamp
+          example: '2024-01-01T00:00:00.000Z'
+        stoppedAt:
+          type: string
+          description: Execution stop timestamp
+          example: '2024-01-01T00:01:00.000Z'
+        workflowId:
+          type: number
+          description: ID of the workflow being executed
+          example: 1
+        workflowData:
+          description: Workflow data at execution time
+          allOf:
+          - $ref: '#/components/schemas/N8nWorkflow'
+        status:
+          type: string
+          description: Execution status
+          enum:
+          - new
+          - running
+          - success
+          - error
+          - canceled
+          example: success
+        data:
+          type: object
+          description: Execution data
+          example:
+            input:
+              value: 1000
+      required:
+      - id
+      - finished
+      - mode
+      - startedAt
+      - workflowId
+      - workflowData
+      - status
+    N8nExecutionStopResponse:
+      type: object
+      properties:
+        id:
+          type: number
+        status:
+          type: string
+        stopped:
+          type: boolean
+      required:
+      - id
+      - status
+      - stopped
+    EmbedUrlResponse:
+      type: object
+      properties:
+        embedUrl:
+          type: string
+          format: uri
+        expires:
+          type: number
+          description: Epoch seconds expiry
+      required:
+      - embedUrl
+      - expires
+    ApprovalRequest:
+      type: object
+      properties:
+        mapId:
+          type: string
+        stageId:
+          type: string
+        requiredRoles:
+          type: array
+          items:
+            type: string
+        context:
+          type: object
+      required:
+      - mapId
+      - stageId
+      - requiredRoles
+      - context
+    ApprovalRequestResponse:
+      type: object
+      properties:
+        approvalToken:
+          type: string
+        webhookUrl:
+          type: string
+          description: Absolute or relative URL to n8n webhook that resumes workflow
+      required:
+      - approvalToken
+      - webhookUrl
+    ApprovalDecisionRequest:
+      type: object
+      properties:
+        approvalToken:
+          type: string
+        decision:
+          type: string
+          enum:
+          - approved
+          - rejected
+        notes:
+          type: string
+      required:
+      - approvalToken
+      - decision
+      - notes
+    ApprovalDecisionResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - approved
+          - rejected
+        decidedBy:
+          type: string
+        decidedAt:
+          type: string
+      required:
+      - status
+      - decidedBy
+      - decidedAt
+    WorkflowApproval:
+      type: object
+      properties:
+        id:
+          type: string
+        workflowMapId:
+          type: string
+        stageId:
+          type: string
+        approvalToken:
+          type: string
+        requiredRoles:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum:
+          - pending
+          - approved
+          - rejected
+          - expired
+        decidedBy:
+          type: string
+          nullable: true
+        decisionNotes:
+          type: string
+          nullable: true
+        decidedAt:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required:
+      - id
+      - workflowMapId
+      - stageId
+      - approvalToken
+      - requiredRoles
+      - status
+      - decidedBy
+      - decisionNotes
+      - decidedAt
+      - createdAt
+    ExecutionCallback:
+      type: object
+      properties:
+        workflowId:
+          type: string
+        executionId:
+          type: number
+        status:
+          type: string
+        projectId:
+          type: string
+        category:
+          type: string
+      required:
+      - workflowId
+      - executionId
+      - status
+      - projectId
+      - category
+    CallbackAck:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          default: true
+      required:
+      - ok
+    DeployRequest:
+      type: object
+      properties:
+        mapId:
+          type: string
+        projectId:
+          type: string
+        stageId:
+          type: string
+        releaseId:
+          type: string
+        deviceGroup:
+          type: array
+          items:
+            type: string
+        policy:
+          type: string
+        options:
+          type: object
+      required:
+      - mapId
+      - projectId
+      - stageId
+      - releaseId
+      - deviceGroup
+      - policy
+      - options
+    DeployAcceptedResponse:
+      type: object
+      properties:
+        deploymentId:
+          type: string
+        accepted:
+          type: boolean
+          default: true
+      required:
+      - deploymentId
+      - accepted
+    DiffWorkflowRequest:
+      type: object
+      properties:
+        mapA:
+          type: string
+        mapB:
+          type: string
+      required:
+      - mapA
+      - mapB
+    DiffWorkflowResponse:
+      type: object
+      properties:
+        nameA:
+          type: string
+        nameB:
+          type: string
+        nodeCountA:
+          type: number
+        nodeCountB:
+          type: number
+        addedNodes:
+          type: array
+          items:
+            type: object
+        removedNodes:
+          type: array
+          items:
+            type: object
+        changedNodes:
+          type: array
+          items:
+            type: object
+      required:
+      - nameA
+      - nameB
+      - nodeCountA
+      - nodeCountB
+      - addedNodes
+      - removedNodes
+      - changedNodes
+    UpgradeWorkflowRequest:
+      type: object
+      properties:
+        projectId:
+          type: string
+        category:
+          type: string
+        targetTemplateVersion:
+          type: number
+          nullable: true
+        dryRun:
+          type: boolean
+          default: false
+      required:
+      - projectId
+      - category
+      - targetTemplateVersion
+      - dryRun
+    UpgradeWorkflowResponse:
+      type: object
+      properties:
+        fromVersion:
+          type: number
+        toVersion:
+          type: number
+        createdMapId:
+          type: string
+          nullable: true
+        previewDiff:
+          $ref: '#/components/schemas/DiffWorkflowResponse'
+      required:
+      - fromVersion
+      - toVersion
+      - createdMapId
+      - previewDiff
+    CreateWorkflowStepDto:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Step name
+        description:
+          type: string
+          description: Step description
+        role:
+          type: string
+          description: Required role for this step
+        triggerUrl:
+          type: string
+          description: Webhook trigger URL
+        condition:
+          type: string
+          description: Step condition logic
+        order:
+          type: number
+          description: Step execution order
+        deviceType:
+          type: string
+          description: Device type for this step
+        isRequired:
+          type: boolean
+          description: Whether this step is required
+          default: true
+      required:
+      - name
+      - role
+      - order
+      - isRequired
+    CreateTemplateMetadataDto:
+      type: object
+      properties:
+        version:
+          type: string
+          description: Template version
+        author:
+          type: string
+          description: Template author
+        tags:
+          description: Template tags
+          type: array
+          items:
+            type: string
+        deviceTypes:
+          description: Supported device types
+          type: array
+          items:
+            type: string
+        estimatedDuration:
+          type: number
+          description: Estimated duration in minutes
+        complexity:
+          type: string
+          description: Template complexity level
+      required:
+      - version
+      - author
+      - complexity
+    CreateTemplateDto:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Template name
+        description:
+          type: string
+          description: Template description
+        deviceType:
+          type: string
+          description: Primary device type for this template
+        steps:
+          description: Workflow steps
+          type: array
+          items:
+            $ref: '#/components/schemas/CreateWorkflowStepDto'
+        metadata:
+          description: Template metadata
+          allOf:
+          - $ref: '#/components/schemas/CreateTemplateMetadataDto'
+      required:
+      - name
+      - deviceType
+      - steps
+    TemplateResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Template ID
+        name:
+          type: string
+          description: Template name
+        description:
+          type: string
+          description: Template description
+        deviceType:
+          type: string
+          description: Primary device type
+        steps:
+          description: Workflow steps
+          type: array
+          items:
+            type: string
+        metadata:
+          type: object
+          description: Template metadata
+        isActive:
+          type: boolean
+          description: Whether template is active
+        stepsCount:
+          type: number
+          description: Number of steps
+        isValid:
+          type: boolean
+          description: Whether template is valid
+        createdBy:
+          type: string
+          description: Created by user
+        updatedBy:
+          type: string
+          description: Last updated by user
+        createdAt:
+          format: date-time
+          type: string
+          description: Creation date
+        updatedAt:
+          format: date-time
+          type: string
+          description: Last update date
+      required:
+      - id
+      - name
+      - description
+      - deviceType
+      - steps
+      - metadata
+      - isActive
+      - stepsCount
+      - isValid
+      - createdBy
+      - updatedBy
+      - createdAt
+      - updatedAt
+    TemplateListResponseDto:
+      type: object
+      properties:
+        templates:
+          description: List of templates
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplateResponseDto'
+        total:
+          type: number
+          description: Total count
+        page:
+          type: number
+          description: Page number
+        limit:
+          type: number
+          description: Items per page
+      required:
+      - templates
+      - total
+      - page
+      - limit
+    UpdateTemplateDto:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Template name
+        description:
+          type: string
+          description: Template description
+        deviceType:
+          type: string
+          description: Primary device type for this template
+        steps:
+          description: Workflow steps
+          type: array
+          items:
+            $ref: '#/components/schemas/CreateWorkflowStepDto'
+        metadata:
+          description: Template metadata
+          allOf:
+          - $ref: '#/components/schemas/CreateTemplateMetadataDto'
+        isActive:
+          type: boolean
+          description: Whether template is active
+    ValidateTemplateDto:
+      type: object
+      properties:
+        steps:
+          description: Workflow steps to validate
+          type: array
+          items:
+            $ref: '#/components/schemas/CreateWorkflowStepDto'
+      required:
+      - steps
+    ValidationResultDto:
+      type: object
+      properties:
+        isValid:
+          type: boolean
+          description: Whether validation passed
+        errors:
+          description: Validation errors
+          type: array
+          items:
+            type: string
+        warnings:
+          description: Validation warnings
+          type: array
+          items:
+            type: string
+        validStepsCount:
+          type: number
+          description: Number of valid steps
+        totalStepsCount:
+          type: number
+          description: Total number of steps
+      required:
+      - isValid
+      - errors
+      - warnings
+      - validStepsCount
+      - totalStepsCount
+    CreateInstanceContextDto:
+      type: object
+      properties:
+        projectId:
+          type: string
+          description: Project ID for this instance
+        projectName:
+          type: string
+          description: Project name for this instance
+        initiatedBy:
+          type: string
+          description: User who initiated this instance
+        priority:
+          type: string
+          description: Instance priority level
+        environment:
+          type: string
+          description: Target environment
+        metadata:
+          type: object
+          description: Additional metadata
+      required:
+      - initiatedBy
+      - priority
+      - environment
+    CreateInstanceDto:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Instance name
+        templateId:
+          type: string
+          description: Template ID to create instance from
+        context:
+          description: Instance context
+          allOf:
+          - $ref: '#/components/schemas/CreateInstanceContextDto'
+        variables:
+          type: object
+          description: Initial variables for the instance
+        assignedTo:
+          type: string
+          description: User to assign this instance to
+      required:
+      - name
+      - templateId
+      - context
+    InstanceStepResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Step ID
+        name:
+          type: string
+          description: Step name
+        description:
+          type: string
+          description: Step description
+        status:
+          type: string
+          description: Step status
+        order:
+          type: number
+          description: Step execution order
+        role:
+          type: string
+          description: Required role
+        triggerUrl:
+          type: string
+          description: Trigger URL
+        execution:
+          type: object
+          description: Step execution details
+        assignment:
+          type: object
+          description: Step assignment details
+        inputData:
+          type: object
+          description: Step input data
+        outputData:
+          type: object
+          description: Step output data
+        notes:
+          type: string
+          description: Step notes
+        createdAt:
+          format: date-time
+          type: string
+          description: Creation date
+        updatedAt:
+          format: date-time
+          type: string
+          description: Last update date
+        startedAt:
+          format: date-time
+          type: string
+          description: Step start time
+        completedAt:
+          format: date-time
+          type: string
+          description: Step completion time
+        isCompleted:
+          type: boolean
+          description: Whether step is completed
+        isFailed:
+          type: boolean
+          description: Whether step has failed
+        isRunning:
+          type: boolean
+          description: Whether step is running
+        canBeRetried:
+          type: boolean
+          description: Whether step can be retried
+        duration:
+          type: number
+          description: Step duration in milliseconds
+      required:
+      - id
+      - name
+      - description
+      - status
+      - order
+      - role
+      - triggerUrl
+      - execution
+      - createdAt
+      - updatedAt
+      - isCompleted
+      - isFailed
+      - isRunning
+      - canBeRetried
+      - duration
+    InstanceResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Instance ID
+        name:
+          type: string
+          description: Instance name
+        status:
+          type: string
+          description: Instance status
+        context:
+          type: object
+          description: Instance context
+        executionStats:
+          type: object
+          description: Execution statistics
+        errorMessage:
+          type: string
+          description: Error message
+        variables:
+          type: object
+          description: Instance variables
+        template:
+          type: object
+          description: Template information
+        createdBy:
+          type: string
+          description: Created by user
+        assignedTo:
+          type: string
+          description: Assigned to user
+        createdAt:
+          format: date-time
+          type: string
+          description: Creation date
+        updatedAt:
+          format: date-time
+          type: string
+          description: Last update date
+        startedAt:
+          format: date-time
+          type: string
+          description: Instance start time
+        completedAt:
+          format: date-time
+          type: string
+          description: Instance completion time
+        steps:
+          description: Instance steps
+          type: array
+          items:
+            $ref: '#/components/schemas/InstanceStepResponseDto'
+        progressPercentage:
+          type: number
+          description: Progress percentage
+        isRunning:
+          type: boolean
+          description: Whether instance is running
+        isCompleted:
+          type: boolean
+          description: Whether instance is completed
+        isFailed:
+          type: boolean
+          description: Whether instance has failed
+        canBeCancelled:
+          type: boolean
+          description: Whether instance can be cancelled
+        duration:
+          type: number
+          description: Instance duration in milliseconds
+      required:
+      - id
+      - name
+      - status
+      - context
+      - template
+      - createdBy
+      - createdAt
+      - updatedAt
+      - steps
+      - progressPercentage
+      - isRunning
+      - isCompleted
+      - isFailed
+      - canBeCancelled
+      - duration
+    InstanceListResponseDto:
+      type: object
+      properties:
+        instances:
+          description: List of instances
+          type: array
+          items:
+            $ref: '#/components/schemas/InstanceResponseDto'
+        total:
+          type: number
+          description: Total count
+        page:
+          type: number
+          description: Page number
+        limit:
+          type: number
+          description: Items per page
+      required:
+      - instances
+      - total
+      - page
+      - limit
+    UpdateInstanceDto:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Instance name
+        status:
+          type: string
+          description: Instance status
+        variables:
+          type: object
+          description: Instance variables
+        errorMessage:
+          type: string
+          description: Error message for failed instances
+        assignedTo:
+          type: string
+          description: User assigned to this instance
+    InstanceActionResponseDto:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether action was successful
+        message:
+          type: string
+          description: Action message
+        instance:
+          description: Updated instance
+          allOf:
+          - $ref: '#/components/schemas/InstanceResponseDto'
+      required:
+      - success
+      - message
+      - instance
+    TriggerInstanceDto:
+      type: object
+      properties:
+        inputData:
+          type: object
+          description: Input data for the trigger
+        triggeredBy:
+          type: string
+          description: User triggering the instance
+        notes:
+          type: string
+          description: Trigger notes
+    AuditLogResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Log ID
+        action:
+          type: string
+          description: Action type
+        description:
+          type: string
+          description: Log description
+        context:
+          type: object
+          description: Log context
+        details:
+          type: object
+          description: Log details
+        userId:
+          type: string
+          description: User ID
+        userName:
+          type: string
+          description: User name
+        userRole:
+          type: string
+          description: User role
+        ipAddress:
+          type: string
+          description: IP address
+        userAgent:
+          type: string
+          description: User agent
+        sessionId:
+          type: string
+          description: Session ID
+        severity:
+          type: string
+          description: Log severity
+        createdAt:
+          format: date-time
+          type: string
+          description: Creation date
+        isError:
+          type: boolean
+          description: Whether this is an error log
+        isWarning:
+          type: boolean
+          description: Whether this is a warning log
+        isSuccess:
+          type: boolean
+          description: Whether this is a success log
+        formattedMessage:
+          type: string
+          description: Formatted log message
+      required:
+      - id
+      - action
+      - description
+      - context
+      - details
+      - userId
+      - userName
+      - userRole
+      - ipAddress
+      - userAgent
+      - sessionId
+      - severity
+      - createdAt
+      - isError
+      - isWarning
+      - isSuccess
+      - formattedMessage
+    AuditLogListResponseDto:
+      type: object
+      properties:
+        logs:
+          description: List of audit logs
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLogResponseDto'
+        total:
+          type: number
+          description: Total count
+        page:
+          type: number
+          description: Page number
+        limit:
+          type: number
+          description: Items per page
+        filterSummary:
+          type: object
+          description: Filter summary
+      required:
+      - logs
+      - total
+      - page
+      - limit
+      - filterSummary
+    WebhookValidationDto:
+      type: object
+      properties:
+        url:
+          type: string
+          description: Webhook URL to validate
+        method:
+          type: string
+          description: HTTP method to use
+          default: POST
+        headers:
+          type: object
+          description: Request headers
+        payload:
+          type: object
+          description: Request payload for POST/PUT
+        timeout:
+          type: number
+          description: Timeout in milliseconds
+          default: 5000
+      required:
+      - url
+    WebhookValidationResponseDto:
+      type: object
+      properties:
+        isValid:
+          type: boolean
+          description: Whether validation was successful
+        statusCode:
+          type: number
+          description: HTTP status code
+        responseTime:
+          type: number
+          description: Response time in milliseconds
+        message:
+          type: string
+          description: Validation message
+        headers:
+          type: object
+          description: Response headers
+        body:
+          type: string
+          description: Response body (first 1000 chars)
+        error:
+          type: object
+          description: Error details if validation failed
+      required:
+      - isValid
+      - statusCode
+      - responseTime
+      - message
+      - headers
+      - body
+      - error

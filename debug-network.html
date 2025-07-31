@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Debug Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .result { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Network Connection Debug Test</h1>
+    <p>This page will help debug the network connectivity issue.</p>
+    
+    <button onclick="testFetch()">Test Fetch API</button>
+    <button onclick="testAxios()">Test Axios</button>
+    <button onclick="testCORS()">Test CORS Headers</button>
+    
+    <div id="results"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+        function addResult(message, isSuccess = true) {
+            const div = document.createElement('div');
+            div.className = `result ${isSuccess ? 'success' : 'error'}`;
+            div.innerHTML = message;
+            document.getElementById('results').appendChild(div);
+        }
+
+        async function testFetch() {
+            addResult('🧪 Testing Fetch API...', true);
+            try {
+                const response = await fetch('http://localhost:3000/api/workflow/health');
+                const data = await response.json();
+                addResult(`✅ Fetch Success: ${JSON.stringify(data, null, 2)}`, true);
+            } catch (error) {
+                addResult(`❌ Fetch Error: ${error.message}`, false);
+            }
+        }
+
+        async function testAxios() {
+            addResult('🧪 Testing Axios...', true);
+            try {
+                const response = await axios.get('http://localhost:3000/api/workflow/health');
+                addResult(`✅ Axios Success: ${JSON.stringify(response.data, null, 2)}`, true);
+            } catch (error) {
+                addResult(`❌ Axios Error: ${error.message}`, false);
+            }
+        }
+
+        async function testCORS() {
+            addResult('🧪 Testing CORS with custom headers...', true);
+            try {
+                const response = await fetch('http://localhost:3000/api/workflow/health', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Origin': 'http://localhost:3002'
+                    }
+                });
+                const data = await response.json();
+                addResult(`✅ CORS Success: ${JSON.stringify(data, null, 2)}`, true);
+            } catch (error) {
+                addResult(`❌ CORS Error: ${error.message}`, false);
+            }
+        }
+
+        // Automatically run tests when page loads
+        window.onload = function() {
+            addResult('🚀 Network Debug Test Started', true);
+            addResult('Backend should be running on: http://localhost:3000', true);
+            addResult('Frontend should be running on: http://localhost:3002', true);
+        };
+    </script>
+</body>
+</html> 

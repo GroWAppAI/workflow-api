@@ -1,0 +1,153 @@
+version: '3.8'
+
+services:
+  # Main application
+  app:
+    build:
+      context: .
+      target: production
+    container_name: getapp-workflows-api
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_URL=postgresql://postgres:password@db:5432/getapp_workflows
+      - JWT_SECRET=your-super-secret-jwt-key-change-in-production
+      - KEYCLOAK_URL=https://keycloak.getapp.sh
+      - KEYCLOAK_REALM=getapp
+      - KEYCLOAK_CLIENT_ID=api
+    depends_on:
+      - db
+    networks:
+      - getapp-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Development application
+  app-dev:
+    build:
+      context: .
+      target: development
+    container_name: getapp-workflows-dev
+    ports:
+      - "3001:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - DATABASE_URL=postgresql://postgres:password@db:5432/getapp_workflows_dev
+      - JWT_SECRET=dev-jwt-secret
+    depends_on:
+      - db
+    networks:
+      - getapp-network
+    restart: unless-stopped
+    volumes:
+      - .:/app
+      - /app/node_modules
+    profiles:
+      - dev
+
+  # Testing application
+  app-test:
+    build:
+      context: .
+      target: testing
+    container_name: getapp-workflows-test
+    environment:
+      - NODE_ENV=test
+      - DATABASE_URL=postgresql://postgres:password@db:5432/getapp_workflows_test
+      - JWT_SECRET=test-jwt-secret
+    depends_on:
+      - db
+    networks:
+      - getapp-network
+    profiles:
+      - test
+
+  # Documentation site
+  docs:
+    build:
+      context: .
+      target: documentation
+    container_name: getapp-workflows-docs
+    ports:
+      - "3002:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    networks:
+      - getapp-network
+    restart: unless-stopped
+    profiles:
+      - docs
+
+  # PostgreSQL Database
+  db:
+    image: postgres:15-alpine
+    container_name: getapp-workflows-db
+    environment:
+      - POSTGRES_DB=getapp_workflows
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - getapp-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis for caching (optional)
+  redis:
+    image: redis:7-alpine
+    container_name: getapp-workflows-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - getapp-network
+    restart: unless-stopped
+    profiles:
+      - cache
+
+  # Nginx reverse proxy
+  nginx:
+    image: nginx:alpine
+    container_name: getapp-workflows-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/ssl:/etc/nginx/ssl
+    depends_on:
+      - app
+      - docs
+    networks:
+      - getapp-network
+    restart: unless-stopped
+    profiles:
+      - proxy
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  getapp-network:
+    driver: bridge 

@@ -1,0 +1,302 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Light theme colors (HSL) */
+  --background: 0 0% 100%;
+  --foreground: 222.2 84% 4.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 84% 4.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 84% 4.9%;
+  --primary: 262 83% 58%; /* Purple */
+  --primary-foreground: 210 40% 98%;
+  --secondary: 210 40% 94%;
+  --secondary-foreground: 222.2 84% 4.9%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+  --accent: 277 100% 61%; /* Bright purple accent */
+  --accent-foreground: 222.2 84% 4.9%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 262 83% 58%;
+  --radius: 0.5rem;
+}
+
+.dark {
+  /* Dark theme colors (HSL) - n8n inspired */
+  --background: 222 47% 7%;   /* Very dark blue-gray */
+  --foreground: 213 31% 91%;  /* Light gray */
+  --card: 222 47% 9%;         /* Slightly lighter dark */
+  --card-foreground: 213 31% 91%;
+  --popover: 222 47% 9%;
+  --popover-foreground: 213 31% 91%;
+  --primary: 262 83% 58%;     /* n8n purple */
+  --primary-foreground: 210 40% 98%;
+  --secondary: 215 25% 15%;   /* Dark gray */
+  --secondary-foreground: 213 31% 91%;
+  --muted: 215 25% 15%;
+  --muted-foreground: 215.4 16.3% 56.9%;
+  --accent: 277 100% 61%;     /* Bright purple accent */
+  --accent-foreground: 210 40% 98%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 215 25% 18%;      /* Subtle border */
+  --input: 215 25% 18%;
+  --ring: 262 83% 58%;
+  
+  /* Custom dark theme colors */
+  --dark-background: 222 47% 7%;
+  --dark-surface: 222 47% 9%;
+  --dark-surface-hover: 215 25% 15%;
+  --success: 142 76% 36%;
+  --success-foreground: 355 7% 97%;
+  --warning: 38 92% 50%;
+  --warning-foreground: 48 96% 89%;
+  --error: 0 84% 60%;
+  --error-foreground: 210 40% 98%;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+body {
+  color: hsl(var(--foreground));
+  background: hsl(var(--background));
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-feature-settings: 'cv11', 'ss01';
+  font-variation-settings: 'opsz' 32;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground));
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary));
+}
+
+/* Utilities */
+.grid-bg {
+  background-image: radial-gradient(circle at 1px 1px, hsl(var(--border)) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modern-card {
+  @apply bg-dark-surface border border-gray-800 rounded-xl shadow-lg;
+  background: hsl(var(--card));
+  border-color: hsl(var(--border));
+}
+
+.workflow-node {
+  @apply bg-primary-500/20 border border-primary-500/40 rounded-lg p-3;
+  box-shadow: 0 0 0 1px hsl(var(--primary) / 0.2);
+}
+
+/* Button variants */
+.btn-primary {
+  @apply bg-primary-500 hover:bg-primary-600 text-white font-medium px-4 py-2 rounded-lg transition-all duration-200;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+.btn-primary:hover {
+  background: hsl(var(--primary) / 0.9);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px hsl(var(--primary) / 0.25);
+}
+
+.btn-secondary {
+  @apply bg-secondary-600 hover:bg-secondary-700 text-white font-medium px-4 py-2 rounded-lg transition-all duration-200;
+  background: hsl(var(--secondary));
+  color: hsl(var(--secondary-foreground));
+}
+
+.btn-ghost {
+  @apply text-gray-400 hover:text-white hover:bg-gray-800/50 font-medium px-3 py-2 rounded-lg transition-all duration-200;
+}
+
+.btn-outline {
+  @apply border border-gray-600 text-gray-300 hover:bg-gray-800/50 hover:border-gray-500 font-medium px-4 py-2 rounded-lg transition-all duration-200;
+}
+
+/* Status indicators */
+.status-active {
+  @apply bg-green-500/20 text-green-400 border border-green-500/30;
+}
+
+.status-inactive {
+  @apply bg-gray-500/20 text-gray-400 border border-gray-500/30;
+}
+
+.status-pending {
+  @apply bg-yellow-500/20 text-yellow-400 border border-yellow-500/30;
+}
+
+.status-error {
+  @apply bg-red-500/20 text-red-400 border border-red-500/30;
+}
+
+/* Animations */
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.3s ease-out;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { 
+    opacity: 0; 
+    transform: translateY(10px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { 
+    box-shadow: 0 0 5px hsl(var(--primary) / 0.5); 
+  }
+  50% { 
+    box-shadow: 0 0 20px hsl(var(--primary) / 0.8); 
+  }
+}
+
+/* Hover effects */
+.hover-lift {
+  transition: all 0.2s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+/* Form elements */
+.modern-input {
+  @apply bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200;
+}
+
+.modern-select {
+  @apply bg-gray-800 border border-gray-700 text-white rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200;
+}
+
+/* Typography */
+.text-gradient {
+  @apply gradient-text;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-feature-settings: 'ss01', 'cv11';
+}
+
+.mono {
+  font-family: 'JetBrains Mono', 'Monaco', 'Cascadia Code', monospace;
+}
+
+/* Component-specific styles */
+.sidebar {
+  @apply bg-dark-surface border-r border-gray-800;
+  background: hsl(var(--card));
+  border-color: hsl(var(--border));
+}
+
+.nav-item {
+  @apply flex items-center space-x-3 px-3 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800/50 transition-all duration-200 border border-transparent;
+}
+
+.nav-item.active {
+  @apply bg-primary-500/20 text-primary-400 border-primary-500/30;
+}
+
+.card-hover {
+  @apply transition-all duration-300 hover:shadow-xl hover:scale-[1.02];
+}
+
+.workflow-canvas {
+  @apply bg-gray-900 border border-gray-700 rounded-lg;
+}
+
+/* Badge variants */
+.badge {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+}
+
+.badge-primary {
+  @apply bg-primary-500/20 text-primary-400 border border-primary-500/40;
+}
+
+.badge-secondary {
+  @apply bg-gray-500/20 text-gray-400 border border-gray-500/40;
+}
+
+.badge-success {
+  @apply bg-green-500/20 text-green-400 border border-green-500/40;
+}
+
+.badge-warning {
+  @apply bg-yellow-500/20 text-yellow-400 border border-yellow-500/40;
+}
+
+.badge-error {
+  @apply bg-red-500/20 text-red-400 border border-red-500/40;
+}
+
+/* Loading states */
+.loading-spinner {
+  @apply animate-spin rounded-full border-2 border-gray-600 border-t-primary-500;
+}
+
+/* Responsive utilities */
+@media (max-width: 768px) {
+  .modern-card {
+    @apply p-4;
+  }
+  
+  .btn-primary, .btn-secondary, .btn-outline {
+    @apply px-3 py-1.5 text-sm;
+  }
+} 
