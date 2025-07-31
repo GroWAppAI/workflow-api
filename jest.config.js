@@ -25,4 +25,13 @@ module.exports = {
   verbose: true,
   clearMocks: true,
   restoreMocks: true,
+  testPathIgnorePatterns: [
+    '/node_modules/',
+    '/dist/',
+    '/dist-cli/'
+  ],
+  moduleFileExtensions: ['js', 'json', 'ts'],
+  transformIgnorePatterns: [
+    'node_modules/(?!.*\\.mjs$)'
+  ]
 }; 
