@@ -25,10 +25,6 @@ RUN npm run build && npm run build:cli
 # Expose port
 EXPOSE 3000
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node healthcheck.js
-
 # Start development server
 CMD ["npm", "run", "start:dev"]
 
@@ -45,8 +41,6 @@ COPY --from=development /app/dist-cli ./dist-cli
 
 # Copy necessary files
 COPY --from=development /app/package*.json ./
-COPY --from=development /app/docs ./docs
-COPY --from=development /app/scripts ./scripts
 
 # Change ownership
 RUN chown -R nestjs:nodejs /app
@@ -54,10 +48,6 @@ USER nestjs
 
 # Expose port
 EXPOSE 3000
-
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node healthcheck.js
 
 # Start production server
 CMD ["npm", "run", "start"]
