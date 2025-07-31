@@ -1,0 +1,263 @@
+name: Dependency Updates
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'  # Every Monday at 6 AM
+  workflow_dispatch:
+    inputs:
+      update_type:
+        description: 'Type of updates to perform'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - security
+          - minor
+          - major
+
+env:
+  NODE_VERSION: '18'
+
+jobs:
+  # Check for outdated dependencies
+  check-dependencies:
+    name: Check Dependencies
+    runs-on: ubuntu-latest
+    outputs:
+      has-updates: ${{ steps.check.outputs.has-updates }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check for outdated packages
+        id: check
+        run: |
+          npm outdated --json > outdated.json || echo '{}' > outdated.json
+          if [ -s outdated.json ] && [ "$(cat outdated.json)" != "{}" ]; then
+            echo "has-updates=true" >> $GITHUB_OUTPUT
+            echo "Found outdated dependencies"
+          else
+            echo "has-updates=false" >> $GITHUB_OUTPUT
+            echo "No outdated dependencies found"
+          fi
+
+      - name: Upload outdated report
+        uses: actions/upload-artifact@v4
+        with:
+          name: outdated-dependencies
+          path: outdated.json
+
+  # Security updates
+  security-updates:
+    name: Security Updates
+    runs-on: ubuntu-latest
+    needs: [check-dependencies]
+    if: needs.check-dependencies.outputs.has-updates == 'true'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run npm audit fix
+        run: npm audit fix
+
+      - name: Check for security vulnerabilities
+        run: npm audit --audit-level moderate
+
+      - name: Create security update PR
+        uses: peter-evans/create-pull-request@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: 'chore: update security dependencies'
+          title: '🔒 Security dependency updates'
+          body: |
+            ## Security Updates
+            
+            This PR updates dependencies to fix security vulnerabilities.
+            
+            ### Changes:
+            - Updated packages with security patches
+            - Fixed vulnerabilities identified by npm audit
+            
+            ### Testing:
+            - [ ] All tests pass
+            - [ ] No breaking changes
+            - [ ] Security scan passes
+          branch: security-updates
+          delete-branch: true
+
+  # Minor version updates
+  minor-updates:
+    name: Minor Updates
+    runs-on: ubuntu-latest
+    needs: [check-dependencies]
+    if: needs.check-dependencies.outputs.has-updates == 'true'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Update minor versions
+        run: |
+          npx npm-check-updates --target minor --upgrade
+          npm install
+
+      - name: Run tests
+        run: npm run test:all
+
+      - name: Create minor update PR
+        uses: peter-evans/create-pull-request@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: 'chore: update minor dependencies'
+          title: '⬆️ Minor dependency updates'
+          body: |
+            ## Minor Updates
+            
+            This PR updates dependencies to their latest minor versions.
+            
+            ### Changes:
+            - Updated packages to latest minor versions
+            - All tests passing
+            - No breaking changes expected
+            
+            ### Testing:
+            - [x] All tests pass
+            - [ ] No breaking changes
+            - [ ] Build successful
+          branch: minor-updates
+          delete-branch: true
+
+  # Major version updates
+  major-updates:
+    name: Major Updates
+    runs-on: ubuntu-latest
+    needs: [check-dependencies]
+    if: needs.check-dependencies.outputs.has-updates == 'true'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Update all versions
+        run: |
+          npx npm-check-updates --upgrade
+          npm install
+
+      - name: Run tests
+        run: npm run test:all
+
+      - name: Create major update PR
+        uses: peter-evans/create-pull-request@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: 'chore: update all dependencies'
+          title: '🚀 Major dependency updates'
+          body: |
+            ## Major Updates
+            
+            This PR updates dependencies to their latest versions.
+            
+            ⚠️ **Breaking Changes Possible**
+            
+            ### Changes:
+            - Updated packages to latest versions
+            - May include breaking changes
+            - Requires thorough testing
+            
+            ### Testing:
+            - [x] All tests pass
+            - [ ] No breaking changes
+            - [ ] Build successful
+            - [ ] Manual testing required
+          branch: major-updates
+          delete-branch: true
+
+  # Dependency monitoring
+  dependency-monitor:
+    name: Dependency Monitor
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate dependency report
+        run: |
+          echo "## 📊 Dependency Report" > dependency-report.md
+          echo "" >> dependency-report.md
+          echo "### Total Dependencies:" >> dependency-report.md
+          npm list --depth=0 | grep -E "├──|└──" | wc -l >> dependency-report.md
+          echo "" >> dependency-report.md
+          echo "### Outdated Dependencies:" >> dependency-report.md
+          npm outdated --json | jq 'keys | length' >> dependency-report.md
+          echo "" >> dependency-report.md
+          echo "### Security Vulnerabilities:" >> dependency-report.md
+          npm audit --audit-level moderate --json | jq '.metadata.vulnerabilities.total' >> dependency-report.md
+
+      - name: Upload dependency report
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-report
+          path: dependency-report.md
+
+      - name: Comment on issues
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = fs.readFileSync('dependency-report.md', 'utf8');
+            
+            // Create issue if there are many outdated dependencies
+            const outdatedCount = parseInt(report.match(/Outdated Dependencies:\s*(\d+)/)?.[1] || '0');
+            if (outdatedCount > 10) {
+              github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: '⚠️ High number of outdated dependencies',
+                body: report + '\n\n**Action Required:** Review and update dependencies.',
+                labels: ['dependencies', 'maintenance']
+              });
+            } 

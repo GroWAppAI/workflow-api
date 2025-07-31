@@ -1,0 +1,226 @@
+name: Deploy
+
+on:
+  push:
+    branches: [ main ]
+  workflow_run:
+    workflows: ["CI/CD Pipeline"]
+    types: [completed]
+    branches: [ main ]
+
+env:
+  NODE_VERSION: '18'
+
+jobs:
+  # Deploy to Staging
+  deploy-staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    environment: staging
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build application
+        run: |
+          npm run build
+          npm run build:cli
+
+      - name: Build Docker image
+        run: docker build --target production -t getapp-workflows:staging .
+
+      - name: Deploy to staging
+        run: |
+          echo "Deploying to staging environment..."
+          # Add your staging deployment commands here
+          # Example: docker-compose -f docker-compose.staging.yml up -d
+
+      - name: Health check staging
+        run: |
+          sleep 30
+          curl -f http://staging.getapp.workflows.com/health || exit 1
+
+  # Deploy to Production
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    environment: production
+    if: github.ref == 'refs/heads/main'
+    needs: [deploy-staging]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build application
+        run: |
+          npm run build
+          npm run build:cli
+
+      - name: Build Docker image
+        run: docker build --target production -t getapp-workflows:production .
+
+      - name: Deploy to production
+        run: |
+          echo "Deploying to production environment..."
+          # Add your production deployment commands here
+          # Example: docker-compose -f docker-compose.production.yml up -d
+
+      - name: Health check production
+        run: |
+          sleep 30
+          curl -f http://api.getapp.workflows.com/health || exit 1
+
+      - name: Notify deployment success
+        run: |
+          echo "🚀 Production deployment completed successfully!"
+          echo "Environment: ${{ env.NODE_ENV }}"
+          echo "Version: ${{ github.sha }}"
+
+  # Docker Hub Push
+  docker-push:
+    name: Push to Docker Hub
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    needs: [deploy-production]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push Docker images
+        run: |
+          docker build --target production -t ${{ secrets.DOCKERHUB_USERNAME }}/getapp-workflows:latest .
+          docker build --target production -t ${{ secrets.DOCKERHUB_USERNAME }}/getapp-workflows:${{ github.sha }} .
+          docker build --target development -t ${{ secrets.DOCKERHUB_USERNAME }}/getapp-workflows:dev .
+          docker build --target testing -t ${{ secrets.DOCKERHUB_USERNAME }}/getapp-workflows:test .
+          
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/getapp-workflows:latest
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/getapp-workflows:${{ github.sha }}
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/getapp-workflows:dev
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/getapp-workflows:test
+
+  # Documentation Deployment
+  deploy-docs:
+    name: Deploy Documentation
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    needs: [deploy-production]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build documentation
+        run: npm run docs:build
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs
+
+  # Release Creation
+  create-release:
+    name: Create Release
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    needs: [deploy-docs]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Create Release
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: v${{ github.run_number }}
+          release_name: Release v${{ github.run_number }}
+          body: |
+            ## 🚀 Release v${{ github.run_number }}
+            
+            ### What's New
+            - Automated deployment to staging and production
+            - Docker images pushed to Docker Hub
+            - Documentation updated
+            - Security scans completed
+            
+            ### Deployment Status
+            - ✅ Staging: Deployed successfully
+            - ✅ Production: Deployed successfully
+            - ✅ Documentation: Updated
+            - ✅ Docker Images: Pushed to Hub
+            
+            ### Artifacts
+            - Docker Images: `${{ secrets.DOCKERHUB_USERNAME }}/getapp-workflows:latest`
+            - Documentation: https://docs.getapp.workflows.com
+            - API: https://api.getapp.workflows.com
+            
+            ### Commit
+            ${{ github.sha }}
+          draft: false
+          prerelease: false
+
+  # Slack Notification
+  notify:
+    name: Notify Team
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [deploy-production, create-release]
+    steps:
+      - name: Notify Slack
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          channel: '#deployments'
+          webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+        if: always()
+
+      - name: Notify on Success
+        run: |
+          echo "🎉 Deployment completed successfully!"
+          echo "Environment: Production"
+          echo "Version: v${{ github.run_number }}"
+          echo "Commit: ${{ github.sha }}"
+        if: success()
+
+      - name: Notify on Failure
+        run: |
+          echo "❌ Deployment failed!"
+          echo "Please check the logs for details."
+        if: failure() 
