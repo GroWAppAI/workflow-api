@@ -5,12 +5,12 @@ export class TestCredentialsDto {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  username: string;
+  username!: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  password: string;
+  password!: string;
 
   @ApiProperty({ required: false })
   @IsString()
@@ -20,10 +20,10 @@ export class TestCredentialsDto {
 
 export class CredentialTestResponse {
   @ApiProperty()
-  success: boolean;
+  success!: boolean;
 
   @ApiProperty()
-  message: string;
+  message!: string;
 
   @ApiProperty({ required: false })
   error?: string;

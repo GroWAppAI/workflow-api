@@ -70,7 +70,7 @@ async function testN8nIntegration() {
     const archived = await workflowService.archiveWorkflow(createResponse.mapping.id);
     console.log('Workflow archived:', archived);
 
-  } catch (error) {
+  } catch (error: any) {
     console.error('❌ Error during testing:', error);
     if (error.response) {
       console.error('Response data:', error.response.data);
