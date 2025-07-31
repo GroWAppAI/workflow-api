@@ -75,27 +75,4 @@ COPY . .
 RUN npm run build && npm run build:cli
 
 # Run tests
-RUN npm run test:all
-
-# Documentation stage
-FROM node:18-alpine AS documentation
-
-# Set working directory
-WORKDIR /app
-
-# Copy package files
-COPY package*.json ./
-
-# Install dependencies
-RUN npm ci
-
-# Copy source code
-COPY . .
-
-# Build documentation
-RUN npm run docs:build
-
-# Serve documentation
-EXPOSE 3000
-
-CMD ["npm", "run", "docs:serve"] 
+RUN npm run test:all 
