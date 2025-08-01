@@ -94,7 +94,7 @@ export class GetAppSSOService {
   /**
    * Exchange authorization code for access token
    */
-  async exchangeCodeForToken(code: string, state?: string): Promise<GetAppTokenResponse> {
+  async exchangeCodeForToken(code: string, _state?: string): Promise<GetAppTokenResponse> {
     try {
       const response = await this.httpClient.post('/oauth/token', {
         grant_type: 'authorization_code',

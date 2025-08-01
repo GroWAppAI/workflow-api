@@ -1,11 +1,11 @@
-import { Injectable, NotFoundException, BadRequestException, Inject } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { N8nService } from './n8n.service';
 import { ErrorHandler, ErrorContext } from './utils/error-handler.util';
 import { AuthContextService } from '../auth/auth-context.service';
-import { StructuredLogger, LogContext } from '../common/logging/logger.service';
+import { StructuredLogger } from '../common/logging/logger.service';
 import { WorkflowTemplate } from './entities/workflow-template.entity';
 import { WorkflowMapping } from './entities/workflow-mapping.entity';
 import { generateN8nWorkflow } from './templates/base-template';
@@ -40,7 +40,7 @@ import {
   ProjectWorkflowMap,
   WorkflowApproval,
 } from './dto/base.dto';
-import { TestCredentialsDto, CredentialTestResponse } from './dto/credentials.dto';
+
 
 @Injectable()
 export class WorkflowService {
@@ -479,8 +479,8 @@ export class WorkflowService {
     const n8nWorkflowIds = new Set(n8nWorkflows.map(w => w.id));
     const localWorkflowIds = new Set(localMappings.map(m => m.n8nWorkflowId));
     
-    const newInN8n = n8nWorkflows.filter(w => !localWorkflowIds.has(w.id));
-    const removedFromN8n = localMappings.filter(m => !n8nWorkflowIds.has(m.n8nWorkflowId));
+    const _newInN8n = n8nWorkflows.filter(w => !localWorkflowIds.has(w.id));
+    const _removedFromN8n = localMappings.filter(m => !n8nWorkflowIds.has(m.n8nWorkflowId));
     
     // TODO: Replace with proper structured logging
     // Current counts: n8n=${n8nWorkflows.length}, local=${localMappings.length}, new=${newInN8n.length}, removed=${removedFromN8n.length}
@@ -621,7 +621,7 @@ export class WorkflowService {
 
   async getEmbedUrl(workflowId: string, mode: 'view' | 'edit' | 'exec' = 'view'): Promise<EmbedUrlResponse> {
     const baseUrl = this.configService.get<string>('N8N_URL');
-    const jwtSecret = this.configService.get<string>('JWT_SECRET');
+    const _jwtSecret = this.configService.get<string>('JWT_SECRET');
     const expirySeconds = this.configService.get<number>('EMBED_URL_EXPIRY_SECONDS') || 3600;
     
     // TODO: Generate signed URL with proper JWT token
@@ -665,17 +665,17 @@ export class WorkflowService {
     };
   }
 
-  async listPendingApprovals(mapId: string): Promise<WorkflowApproval[]> {
+  async listPendingApprovals(_mapId: string): Promise<WorkflowApproval[]> {
     // TODO: Get pending approvals from database
     return [];
   }
 
-  async executionCallback(callback: ExecutionCallback): Promise<CallbackAck> {
+  async executionCallback(_callback: ExecutionCallback): Promise<CallbackAck> {
     // TODO: Update execution status in database
     return { ok: true };
   }
 
-  async agentDeploy(request: DeployRequest): Promise<DeployAcceptedResponse> {
+  async agentDeploy(_request: DeployRequest): Promise<DeployAcceptedResponse> {
     // TODO: Implement agent deployment logic
     return {
       deploymentId: crypto.randomUUID(),
@@ -683,7 +683,7 @@ export class WorkflowService {
     };
   }
 
-  async diffWorkflows(request: DiffWorkflowRequest): Promise<DiffWorkflowResponse> {
+  async diffWorkflows(_request: DiffWorkflowRequest): Promise<DiffWorkflowResponse> {
     // Get both workflows from n8n
     // TODO: Get n8n workflow IDs from mappings
     const [workflowA, workflowB] = await Promise.all([
@@ -703,12 +703,12 @@ export class WorkflowService {
     };
   }
 
-  async upgradeWorkflow(request: UpgradeWorkflowRequest): Promise<UpgradeWorkflowResponse> {
+  async upgradeWorkflow(_request: UpgradeWorkflowRequest): Promise<UpgradeWorkflowResponse> {
     // TODO: Implement workflow upgrade logic
     throw new Error('Not implemented');
   }
 
-  async rollbackWorkflow(mapId: string): Promise<ProjectWorkflowMap> {
+  async rollbackWorkflow(_mapId: string): Promise<ProjectWorkflowMap> {
     // TODO: Implement workflow rollback logic
     throw new Error('Not implemented');
   }

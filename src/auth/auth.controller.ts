@@ -111,7 +111,7 @@ export class AuthController {
   async simpleCallback(
     @Query('code') code?: string,
     @Query('state') state?: string,
-    @Query('error') error?: string,
+    @Query('error') _error?: string,
     @Res() res?: Response,
     @Session() session?: any
   ) {
@@ -137,7 +137,7 @@ export class AuthController {
   async rootCallback(
     @Query('code') code?: string,
     @Query('state') state?: string,
-    @Query('error') error?: string,
+    @Query('error') _error?: string,
     @Res() res?: Response,
     @Session() session?: any
   ) {
@@ -182,29 +182,29 @@ export class AuthController {
       throw new HttpException('No authorization code received', HttpStatus.BAD_REQUEST);
     }
 
-    // Get code verifier from session (PKCE)
-    const codeVerifier = session?.codeVerifier;
-    if (!codeVerifier) {
-      this.logger.error('No code verifier found in session');
-      throw new HttpException('Invalid session state', HttpStatus.BAD_REQUEST);
-    }
-
-    try {
-      // Exchange code for tokens using PKCE
-      const tokenResponse = await this.keycloakSSOService.exchangeCodeForToken(code, codeVerifier);
-      
-      // Get user info
-      const userInfo = await this.keycloakSSOService.getUserInfo(tokenResponse.access_token);
-      
-      // Generate local JWT token
-      const localToken = await this.keycloakSSOService.generateLocalToken(userInfo);
-      
-      this.logger.log(`Successfully authenticated user: ${userInfo.email || userInfo.preferred_username}`);
-      
-      // Clear session data
-      if (session) {
-        delete session.codeVerifier;
+          // Get code verifier from session (PKCE)
+      const codeVerifier = session?.codeVerifier;
+      if (!codeVerifier) {
+        this.logger.error('No code verifier found in session');
+        throw new HttpException('Invalid session state', HttpStatus.BAD_REQUEST);
       }
+
+      try {
+        // Exchange code for tokens using PKCE
+        const tokenResponse = await this.keycloakSSOService.exchangeCodeForToken(code, codeVerifier);
+        
+        // Get user info
+        const userInfo = await this.keycloakSSOService.getUserInfo(tokenResponse.access_token);
+        
+        // Generate local JWT token
+        const localToken = await this.keycloakSSOService.generateLocalToken(userInfo);
+        
+        this.logger.log(`Successfully authenticated user: ${userInfo.email || userInfo.preferred_username}`);
+        
+        // Clear session data
+        if (session) {
+          delete session.codeVerifier;
+        }
       
       // Determine redirect URL
       const redirectUrl = this.getRedirectUrlFromState(state);
@@ -264,7 +264,7 @@ export class AuthController {
     @Res() res?: Response,
     @User() user?: AuthUser
   ) {
-    const keycloakToken = (req as any).keycloak_token;
+    const _keycloakToken = (req as any).keycloak_token;
     const refreshToken = req.cookies?.refresh_token;
     
     if (refreshToken) {

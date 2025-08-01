@@ -319,7 +319,7 @@ export class PermissionsService {
   /**
    * Get all permissions for a user
    */
-  async getUserPermissions(userId: string, context?: Record<string, any>): Promise<Permission[]> {
+  async getUserPermissions(_userId: string, _context?: Record<string, any>): Promise<Permission[]> {
     const user = this.authContext.getCurrentUser();
     if (!user) return [];
 
@@ -339,7 +339,7 @@ export class PermissionsService {
   /**
    * Get all roles for a user
    */
-  async getUserRoles(userId: string): Promise<Role[]> {
+  async getUserRoles(_userId: string): Promise<Role[]> {
     const user = this.authContext.getCurrentUser();
     if (!user) return [];
 

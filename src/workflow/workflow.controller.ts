@@ -9,7 +9,7 @@ import {
   ParseIntPipe,
   DefaultValuePipe,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiSecurity } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { GetAppSSOGuard } from '../auth/getapp-sso.guard';
 import { WorkflowService } from './workflow.service';
 import {
@@ -42,7 +42,7 @@ import {
   ProjectWorkflowMap,
   WorkflowApproval,
 } from './dto/base.dto';
-import { TestCredentialsDto, CredentialTestResponse } from './dto/credentials.dto';
+
 import { Public } from '../auth/public.decorator';
 
 @Controller('workflow')

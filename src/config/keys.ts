@@ -1,5 +1,5 @@
 // Lazy-loaded API keys to work with NestJS ConfigModule
-export const getN8nApiKey = (key: string = 'getapp-workflow-key'): string => {
+export const getN8nApiKey = (_key: string = 'getapp-workflow-key'): string => {
   const apiKey = process.env.N8N_API_KEY;
   if (!apiKey) {
     // Fallback to the provided getapp.sh key

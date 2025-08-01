@@ -5,6 +5,7 @@ import { WorkflowModule } from './workflow/workflow.module';
 import { AuthModule } from './auth/auth.module';
 import { LoggingModule } from './common/logging/logging.module';
 import { CallbackController } from './callback.controller';
+import { HealthController } from './health.controller';
 import * as Joi from 'joi';
 
 @Module({
@@ -46,6 +47,6 @@ import * as Joi from 'joi';
     AuthModule,
     WorkflowModule,
   ],
-  controllers: [CallbackController],
+  controllers: [CallbackController, HealthController],
 })
 export class AppModule {} 
